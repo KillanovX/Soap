@@ -557,7 +557,7 @@ Prévias reais, geradas pelo motor (cada estilo também sai deitado, em 16:9):
 Quem compra recebe o arquivo **`VolktraEditor-Kit-Premium-<versão>.zip`**. Dentro dele vêm:
 
 ```
-VolktraEditor-Kit-Premium-1.1.0\
+VolktraEditor-Kit-Premium-1.1.1\
 ├─ Instalar Kit Premium.bat
 ├─ LEIA-ME do Kit Premium.txt
 └─ premium\                  ← é ESTA pasta que vai para dentro do VolktraEditor
@@ -567,9 +567,12 @@ VolktraEditor-Kit-Premium-1.1.0\
 
 1. Extraia o `.zip` em qualquer pasta (ex.: Downloads).
 2. Dê **dois cliques em `Instalar Kit Premium.bat`**.
-3. Escolha a pasta onde o VolktraEditor está instalado (a que tem o `Abrir VolktraEditor.bat`).
-4. Feche e abra o VolktraEditor de novo. Pronto: os estilos, transições, músicas, efeitos, temas de legenda, fontes e modelos
-   do kit já aparecem nos menus.
+3. Ele procura o VolktraEditor no seu computador e pergunta se é ali que vai o kit (achou mais de um: você escolhe qual).
+   - **Ainda não tem o VolktraEditor?** Ele oferece baixar do GitHub (com o git, se você tiver; senão, o `.zip`) e roda o
+     `Instalar VolktraEditor.bat` antes de instalar o kit.
+   - **Baixou o VolktraEditor mas nunca rodou o instalador dele?** O instalador do kit percebe e roda o do programa primeiro.
+4. Abra o VolktraEditor pelo atalho da Área de Trabalho (se já estava aberto, feche e abra de novo). Pronto: os estilos,
+   transições, músicas, efeitos, temas de legenda, fontes e modelos do kit já aparecem nos menus.
 
 **Jeito manual (arrastar a pasta)**
 
@@ -582,11 +585,11 @@ Ficou certo se existir o arquivo `VolktraEditor\premium\kit.json`. Para conferir
 
 ```powershell
 node motor\premium.mjs
-# Kit Premium instalado: Kit Premium VolktraEditor 1.1.0
+# Kit Premium instalado: Kit Premium VolktraEditor 1.1.1
 #   estilos 17 · paletas 25 · transições 25 · músicas 24 · efeitos 76 · ...
 ```
 
-> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`VolktraEditor\VolktraEditor-Kit-Premium-1.1.0\premium`). Assim o programa
+> ⚠️ **Erro comum:** colar a pasta do .zip inteira (`VolktraEditor\VolktraEditor-Kit-Premium-1.1.1\premium`). Assim o programa
 > não acha o kit. A pasta `premium` precisa ficar **direto** dentro da pasta do VolktraEditor: `VolktraEditor\premium`.
 
 - **Kit novo:** é só instalar o .zip novo do mesmo jeito. A pasta `premium\` é trocada inteira, e os seus projetos, sons,
