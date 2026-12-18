@@ -20,7 +20,7 @@
 //                                                 procura na internet ou pede o .zip
 //
 // Como não estraga o que é do usuário:
-//   - nunca toca em projetos\, sons\, premium\ (Kit Premium), modelos-voz\, node_modules\, pastas trabalho\, motor\instalacao.json, ícone…
+//   - nunca toca em projetos\, sons\, cenas\ (cenas criadas pelo usuário), premium\ (Kit Premium), modelos-voz\, node_modules\, pastas trabalho\, motor\instalacao.json, ícone…
 //   - cada pacote leva motor\arquivos.json (impressão digital de cada arquivo) e motor\versoes-anteriores.json
 //     (a das versões vendidas antes). Com isso dá para saber se um arquivo do programa foi MUDADO neste computador
 //     (ex.: estilos criados pelo usuário com o Claude mexem no motor\visuais.mjs e na skill video-animado):
@@ -71,7 +71,7 @@ export const hashArquivo = (f) => crypto.createHash('sha256').update(fs.readFile
 /** o que nunca é tocado pela atualização (é do usuário ou é gerado neste computador) */
 export function protegido(r) {
   const p = r.split('/');
-  if (['projetos', 'sons', 'modelos-voz', 'node_modules', 'pacote', 'examples-libs', '.git', '.github', 'premium'].includes(p[0])) return true; // premium = Kit Premium (tem o instalador dele); .github = prints do README
+  if (['projetos', 'sons', 'cenas', 'modelos-voz', 'node_modules', 'pacote', 'examples-libs', '.git', '.github', 'premium'].includes(p[0])) return true; // premium = Kit Premium (tem o instalador dele); .github = prints do README
   if (p.includes('trabalho')) return true;
   if (/^(motor\/instalacao\.json|interface\/icone\.(ico|png)|CLAUDE\.local\.md)$/i.test(r)) return true;
   if (p[0] === '.claude' && p.length > 1 && !['skills', 'docs'].includes(p[1])) return true; // settings do Claude Code do usuário

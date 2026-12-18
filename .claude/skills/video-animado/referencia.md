@@ -202,3 +202,26 @@ O `animado.mjs` serve `node_modules\three` em `/three/` (importmap) e o `tres.js
 - `--orientacao vertical` (com `--trecho`, `--t`, `--previa`): as mesmas cenas desenhadas em pé (1080x1920). As cenas 2D se ajeitam
   sozinhas; no mundo de blocos a câmera fica onde estava e a lente fecha (`--zoom-vertical 2.2`). Usado pelos cortes em pé
   (skill cortes, "Cortes de vídeo animado").
+
+## CENAS DO USUÁRIO (biblioteca `cenas\`, `motor\cenas.mjs`, menu Cenas)
+Tipos de cena novos que o Claude cria quando o roteiro pede algo que nenhuma cena faz (regra na SKILL.md). Ficam na pasta `cenas\` da
+pasta principal (do usuário, como `sons\`: fora do git, do pacote e da atualização) e valem para todos os vídeos.
+- Arquivos: `cenas\<id>\cena.json` `{ nome, descricao, campos: { campo: "o que é" }, usa3d, durMin, exemplo: { cena de exemplo } }` +
+  `cena.js` (módulo ES) + arquivos da cena (texturas, .glb) + `teste\` e `previa.jpg` (do `--testar`).
+- `cena.js`: `export function desenhar(api, c, t)` (obrigatória, a cada quadro com c.ini ≤ t < c.fim) e
+  `export async function preparar(api)` (opcional, uma vez por página: monte o que é pesado). `c` = a cena do edicao.json com
+  `ini`, `fim`, `dur`, `indice` já calculados. O id não pode ser um tipo do motor (o `--nova` confere).
+- `api`: `g` (canvas 2D, já com a câmera/transição do vídeo aplicadas), `W`, `H`, `S` (escala; 1 em pé), `A` (área segura
+  `{ x0, y0, x1, y1, w, h, cx, cy }`), `P` (paleta atual: `fundo`, `texto`, `acento`, `acento2`, `claro`...), `cor(nome|'#hex')`, `ES` (estilo),
+  `CFG` (config do vídeo), `id`, `base` (URL da pasta da cena: `api.base + 'x.png'`), `m(arq)` (URL de um arquivo da pasta do VÍDEO),
+  `img(arq)` (imagem da pasta do vídeo já carregada: só as citadas em algum campo da cena), texto `montar(txt, { tam, larg, linhas, min, alt })`
+  → bloco `{ h, w, ... }` e `escrever(bloco, x, yTopo, { cor, corA, alinha, anim: (k, i) => ({ a, s, dy }) })` ("|" quebra, `*x*` destaque,
+  `{x}` caixa), `pilha(partes, gap)`, `icone(nome, cx, cy, tam)`, animação `pop/sobe/entra(t, t0)`, `easeOut/easeIn/easeInOut/easeBack`,
+  `clamp`, `lerp`, `aleat(semente)` (sorteio fixo), `retArred(x, y, w, h, r)`.
+- 3D (`"usa3d": true`): `api.THREE` (three.js r170 do programa; addons por `import ... from 'three/addons/...'`), `api.webgl()` →
+  `{ renderer, canvas }` (UM renderizador para todas as cenas do usuário, W×H, fundo transparente) e `api.desenhar3d(cena3d, camera)`
+  (renderiza e cola no quadro). Por cima, texto 2D normal. Câmera em pé precisa ficar mais longe (tela estreita).
+- O código da cena entra na impressão digital do render incremental: mudou o `cena.js`/`cena.json`/arquivos → os pedaços com ela são
+  desenhados de novo. `node motor\cenas.mjs` lista · `--info <id>` · `--nova <id> --nome "..." [--3d]` · `--testar <id> [--horizontal] [--previa]`.
+- Tela: menu **Cenas** (`interface\cenas-usuario.mjs` + `publico\cenas-usuario.js`): miniatura, campos, ▶ Ver teste, ↻ Testar, Apagar
+  (rota própria, pede confirmação).

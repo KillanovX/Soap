@@ -196,6 +196,7 @@ import { exigirFfmpeg, playwright, resolverPasta } from './dependencias.mjs';
 import { aplicarMarca } from './marca.mjs';
 import { resolverPaleta, CORES, ICONES, PALETA_PADRAO, PALETAS, ESTILOS, ESTILO_PADRAO, TRANSICOES, TRANSICOES_MISTURA, TRANSICAO_PADRAO, FONTES_EXTRAS, ehArquivoIcone, ehNomeIcone } from './visuais.mjs';
 import { temPremium, PASTA_PREMIUM } from './premium.mjs';
+import { lerCena, marcaDaCena, listarCenas } from './cenas.mjs';
 
 const MOTOR = path.dirname(fileURLToPath(import.meta.url));
 const RAIZ = path.resolve(MOTOR, '..');
@@ -319,6 +320,10 @@ const OBJETOS_3D = ['cubo', 'esfera', 'globo', 'moeda', 'diamante', 'anel', 'no'
 const FUNDOS_3D = ['particulas', 'cubos', 'esferas', 'diamantes', 'moedas', 'aneis'];
 const ehModelo3d = (n) => /\.(glb|gltf)$/i.test(String(n || ''));
 const cenas = (CFG.cenas || []).map((c, i) => ({ ...c, tipo: APELIDOS[c.tipo] || c.tipo, indice: i }));
+// CENAS DO USUÁRIO (pasta cenas\ da pasta principal, motor\cenas.mjs): tipos novos criados a pedido do usuário; só as usadas neste vídeo
+const CENAS_USUARIO = {};
+for (const c of cenas) if (!TIPOS.includes(c.tipo) && !CENAS_USUARIO[c.tipo]) { const u = lerCena(c.tipo); if (u) CENAS_USUARIO[c.tipo] = u; }
+const USUARIO_3D = Object.values(CENAS_USUARIO).some((u) => u.usa3d);
 // padrões da cena "ilha" no estilo (marketing: câmera mais perto, nuvens fofas desfocadas, nuvens na frente); a cena pode trocar
 if (ES.ilha) for (const c of cenas) if (c.tipo === 'ilha') for (const [k, v] of Object.entries(ES.ilha)) if (c[k] === undefined) c[k] = v;
 if (!cenas.length) falhar('O edicao.json não tem "cenas". Veja os tipos no topo do motor\\animado.mjs.');
@@ -399,7 +404,7 @@ function durAuto(c) {
   if (c.tipo === 'percurso') return Math.max(4.5, (c.tInicio ?? 0.7) + 0.9 + [].concat(c.paradas || []).length * 2.4 * (CFG.ritmo ?? 1));
   if (c.tipo === 'roleta') return Math.max(3.2, 1.6 + (c.itens || []).length * 0.18) * (CFG.ritmo ?? 1);
   const min = { titulo: 2.6, final: 3.5, numero: 3.4, imagem: 3, alerta: 3.2, pergunta: 3.6, '3d': c.objeto === 'grafico' ? 3.2 + (c.itens || []).length * 0.25 : (c.posts?.length ? 4.2 : 3.2),
-    formas: 4.2, particulas: 3.8, bolhas: 3.2, recorte: 2.6, campo: 3, painel: 4.2, mural: 4.2, caixa: 4.2, anuncio: 4.8, balao: 11, blocos: 6 }[c.tipo] ?? 2.8;
+    formas: 4.2, particulas: 3.8, bolhas: 3.2, recorte: 2.6, campo: 3, painel: 4.2, mural: 4.2, caixa: 4.2, anuncio: 4.8, balao: 11, blocos: 6 }[c.tipo] ?? (CENAS_USUARIO[c.tipo]?.durMin || (CENAS_USUARIO[c.tipo] ? 3.5 : 2.8));
   return Math.min(11, Math.max(min, 1.2 + p / 3.4 + n * 0.3)) * (CFG.ritmo ?? 1);
 }
 // ícones/imagens usados
@@ -411,7 +416,10 @@ function verIcone(nome, onde) {
 }
 cenas.forEach((c, i) => {
   const onde = `cena ${i + 1} (${c.tipo})`;
-  if (!TIPOS.includes(c.tipo)) problemas.push(`${onde}: tipo desconhecido. Tipos: ${TIPOS.join(', ')}.`);
+  if (!TIPOS.includes(c.tipo) && !CENAS_USUARIO[c.tipo]) { const us = listarCenas().map((u) => u.id); problemas.push(`${onde}: tipo desconhecido. Tipos: ${TIPOS.join(', ')}${us.length ? '; cenas do usuário (cenas\\): ' + us.join(', ') : ''}. Para algo que nenhuma cena faz, crie uma cena do usuário: node motor\\cenas.mjs --nova <id> --nome "Nome" [--3d].`); }
+  if (CENAS_USUARIO[c.tipo]) for (const v of Object.values(c)) { // imagens/modelos da pasta do vídeo citados nos campos da cena do usuário
+    for (const x of [].concat(v)) if (typeof x === 'string' && /\.(png|jpe?g|webp|gif)$/i.test(x) && fs.existsSync(path.resolve(PASTA, x))) imagens.add(x);
+  }
   if (c.tipo === 'imagem') { if (!c.arquivo) problemas.push(`${onde}: falta "arquivo".`); else imagens.add(c.arquivo); }
   if (c.tipo === 'video') {
     const f = c.arquivo ? path.resolve(PASTA, c.arquivo) : null;
@@ -492,6 +500,7 @@ if (TEM_BLOCOS && !fs.existsSync(path.join(MOTOR, 'blocos.js'))) problemas.push(
 if (BLOCOS_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar VolktraEditor.bat".');
 if (TEM_3D && !ARQ_TRES) problemas.push('Os elementos 3D ("3d", "fundo3d") fazem parte do Kit Premium (pasta premium\\).');
 else if (TEM_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D). Rode o "Instalar VolktraEditor.bat".');
+if (USUARIO_3D && !TEM_3D && !fs.existsSync(path.join(PASTA_THREE, 'build', 'three.module.js'))) problemas.push('Falta a biblioteca three.js (3D) para as cenas 3D do usuário. Rode o "Instalar VolktraEditor.bat".');
 // apresentador (personagem do usuário): imagens das poses
 const AP = CFG.apresentador || null;
 if (AP) for (const arq of Object.values(AP.poses || {})) imagens.add(arq);
@@ -835,6 +844,7 @@ const cfgRender = {
   letreiro: CFG.letreiro || null,
   area, selo: SELO, progresso: !!(CFG.progresso ?? ES.progresso), transicao: CFG.transicao || ES.transicao || TRANSICAO_PADRAO, fonteTitulo,
   kit: { premium: !!ARQ_KIT_JS, motion: !!ARQ_MOTION },
+  cenasUsuario: Object.keys(CENAS_USUARIO), cenasUsuario3d: USUARIO_3D,
   imagens: [...imagens], cenas,
   tem3d: TEM_3D, modelos3d: [...modelos3d], fundo3d: CFG.fundo3d || null,
   fontes3d: [...FONTES_3D], fontesExtras: FONTES_EXTRAS_OK,
@@ -849,8 +859,9 @@ const lerKit = (f) => (f ? fs.readFileSync(f, 'utf8') : '');
 const TRES_JS = lerKit(ARQ_TRES), MOTION_JS = lerKit(ARQ_MOTION), KIT_JS_TXT = lerKit(ARQ_KIT_JS);
 const lerSeExistir = (n) => { try { return fs.readFileSync(path.join(MOTOR, n), 'utf8'); } catch { return ''; } }; // o mundo de blocos não vem no pacote de venda
 const BLOCOS_JS = lerSeExistir('blocos.js'), BLOCOS_ILHA_JS = lerSeExistir('blocos-ilha.js');
+const MARCA_USUARIO = Object.fromEntries(Object.keys(CENAS_USUARIO).map((id) => [id, marcaDaCena(id)]));
 const marcaImagens = [...imagens, ...modelos3d].map((a) => { const st = fs.statSync(path.resolve(PASTA, a)); return [a, st.size, st.mtimeMs]; });
-const hRender = hash({ cfgRender, HTML, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaImagens, fontes: [fonteTitulo, fonteTexto, ...Object.values(FONTES_EXTRAS_OK)].filter(Boolean).map((f) => fs.statSync(path.join(RAIZ, 'fontes', f)).size) });
+const hRender = hash({ cfgRender, HTML, usuario: MARCA_USUARIO, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaImagens, fontes: [fonteTitulo, fonteTexto, ...Object.values(FONTES_EXTRAS_OK)].filter(Boolean).map((f) => fs.statSync(path.join(RAIZ, 'fontes', f)).size) });
 const N_FINAL = Math.round(DUR * FPS);
 
 // ------------------------------------------------------------------ RENDER INCREMENTAL
@@ -865,7 +876,7 @@ const marcaApresentador = AP ? marcaImagens.filter(([a]) => Object.values(AP.pos
 const hGlobal = hash({
   cfgGlobal, nCenas: cenas.length, dur: cfgRender.progresso || cfgRender.estilo?.hud ? DUR : null,
   mb: MOTION_BLUR ? { ...MOTION_BLUR, janelas: undefined } : null,
-  HTML, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaApresentador,
+  HTML, usuario: MARCA_USUARIO, MOTION_JS, KIT_JS_TXT, tres: TEM_3D ? TRES_JS : null, blocos: TEM_BLOCOS ? BLOCOS_JS + BLOCOS_ILHA_JS : null, marcaApresentador,
   fontes: [fonteTitulo, fonteTexto, ...Object.values(FONTES_EXTRAS_OK)].filter(Boolean).map((f) => fs.statSync(path.join(RAIZ, 'fontes', f)).size),
 });
 const jsonCena = cenas.map((c) => JSON.stringify(c));
@@ -878,7 +889,7 @@ function hashPedaco(ini, fim) { // ini/fim em quadros
 }
 // medições de velocidade (para a estimativa): as deste vídeo + a média por estilo/orientação em projetos\medidas-render.json
 const ARQ_MEDIDAS = path.join(TRAB, 'medidas-render.json'), ARQ_MEDIDAS_GERAL = path.join(RAIZ, 'projetos', 'medidas-render.json');
-const CHAVE_MEDIDA = `${ESTILO_ID}|${HORIZONTAL ? 'h' : 'v'}|${TEM_3D || TEM_BLOCOS ? '3d' : '2d'}`;
+const CHAVE_MEDIDA = `${ESTILO_ID}|${HORIZONTAL ? 'h' : 'v'}|${TEM_3D || TEM_BLOCOS || USUARIO_3D ? '3d' : '2d'}`;
 function medidas() { const m = lerJson(ARQ_MEDIDAS) || {}, g = lerJson(ARQ_MEDIDAS_GERAL)?.[CHAVE_MEDIDA] || {}; return { ...g, ...Object.fromEntries(Object.entries(m).filter(([, v]) => v != null)) }; }
 function anotarMedida(campos) { // média móvel: a medida nova pesa 60%
   const junta = (velho, novo) => Object.fromEntries(Object.entries({ ...velho, ...novo }).map(([k, v]) => [k, velho?.[k] != null && novo[k] != null ? +(velho[k] * 0.4 + novo[k] * 0.6).toFixed(3) : v]));
@@ -905,6 +916,10 @@ async function abrirPaginas(qtd, aoAbrir) {
         if (u === '/animado-premium.js') return route.fulfill({ status: 200, body: KIT_JS_TXT, headers: { 'content-type': 'text/javascript; charset=utf-8' } });
         if (u === '/cenas-motion.js') return route.fulfill({ status: 200, body: MOTION_JS, headers: { 'content-type': 'text/javascript; charset=utf-8' } });
         let f = null;
+        if (u.startsWith('/cenas-usuario/')) { // cenas\<id>\cena.js e os arquivos da cena (só das cenas usadas neste vídeo)
+          const [id, ...resto] = u.slice(15).split('/'); const cu = CENAS_USUARIO[id];
+          if (cu) { f = path.resolve(cu.dir, ...resto); if (!f.startsWith(cu.dir + path.sep)) f = null; }
+        }
         if (u.startsWith('/fontes/')) f = path.join(RAIZ, 'fontes', path.basename(u));
         if (u.startsWith('/m/')) { f = path.resolve(PASTA, u.slice(3)); if (!f.startsWith(PASTA + path.sep)) f = null; }
         if (u.startsWith('/three/')) { f = path.resolve(PASTA_THREE, u.slice(7)); if (!f.startsWith(PASTA_THREE + path.sep)) f = null; }
@@ -1008,7 +1023,7 @@ const baseOk = lerJson(path.join(TRAB, 'base.json'))?.hash === hBase && fs.exist
 // --estimar: quanto falta desenhar e quanto tempo deve levar (Editor de cenas, antes de aplicar)
 if (ESTIMAR) {
   const m = medidas(), pp = Math.min(PARALELO, Math.max(1, faltam.length));
-  const sPedaco = m.sPedaco ?? (TEM_3D || TEM_BLOCOS ? 40 : 14); // s para UMA página desenhar um pedaço de 5 s
+  const sPedaco = m.sPedaco ?? (TEM_3D || TEM_BLOCOS || USUARIO_3D ? 40 : 14); // s para UMA página desenhar um pedaço de 5 s
   const desenhar = faltam.length ? Math.ceil(faltam.length / pp) * sPedaco + 8 : 0; // + abrir o navegador
   const base = baseOk ? 0 : (m.sBasePorMin ?? 12) * DUR / 60, acab = (m.sAcabPorMin ?? 25) * DUR / 60;
   const mudadas = [...new Set(faltam.flatMap((p) => cenas.map((c, i) => (c.fim > p.ini / FPS && c.ini < p.fim / FPS ? i : -1)).filter((i) => i >= 0)))];

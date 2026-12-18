@@ -86,6 +86,7 @@
     thumb: 'thumbnail capa miniatura youtube imagem', marca: 'brand kit logo cores identidade vinheta abertura encerramento', youtube: 'canal metricas upload seo comentarios',
     atualizacao: 'atualizar versao nova update programa baixar',
     midia: 'fotos videos imagens b-roll broll banco de imagens pexels pixabay stock livre direitos',
+    cenasusuario: 'cenas criadas novas 3d animacao tipo de cena biblioteca',
   };
   const ABAS_YT = [['ideias', 'Ideias (achar vídeos que bombaram)'], ['lives', 'Lives (ao vivo, mais assistidas)'], ['painel', 'Painel (métricas)'], ['upload', 'Upload'], ['seo', 'SEO dos vídeos'], ['engajamento', 'Comentários'], ['conexoes', 'Conexões e credenciais']];
   const iconeYt = itens.find((i) => i.tela === 'youtube')?.icone || '';

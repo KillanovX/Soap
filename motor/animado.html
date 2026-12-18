@@ -1359,6 +1359,38 @@ CENAS.video = (c, t) => {
 };
 // mundo de blocos (motor\blocos.js): a cena ocupa a tela toda e traz título, placa "DIA N" e falas
 CENAS.blocos = (c, t) => window.BLOCOS.desenhar(g, c, t, W, H, CFG);
+
+// =====================================================================================
+// CENAS DO USUÁRIO (pasta cenas\ da pasta principal; motor\cenas.mjs): cada uma é um módulo com desenhar(api, c, t) e,
+// opcional, preparar(api). A api dá o canvas, a área segura, a paleta e as mesmas funções de texto/animação das cenas do motor.
+// 3D: um WebGLRenderer só para todas (api.webgl / api.desenhar3d), com o three.js do programa (node_modules\three).
+// =====================================================================================
+async function prepararCenasUsuario() {
+  const THREE = CFG.cenasUsuario3d ? await import('three') : null;
+  let gl = null;
+  const webgl = () => {
+    if (!THREE) throw new Error('esta cena usa 3D: marque "usa3d": true no cena.json dela');
+    if (!gl) {
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+      renderer.setPixelRatio(1); renderer.setSize(W, H, false); renderer.setClearColor(0x000000, 0);
+      gl = { renderer, canvas: renderer.domElement };
+    }
+    return gl;
+  };
+  const desenhar3d = (cena3d, camera) => { const { renderer, canvas } = webgl(); renderer.render(cena3d, camera); g.drawImage(canvas, 0, 0, W, H); };
+  for (const id of CFG.cenasUsuario) {
+    const mod = await import(`/cenas-usuario/${id}/cena.js`);
+    if (typeof mod.desenhar !== 'function') throw new Error(`a cena do usuário "${id}" não tem a função desenhar(api, c, t)`);
+    const api = {
+      id, g, W, H, S, A, ES, CFG, THREE, base: `/cenas-usuario/${id}/`,
+      get P() { return P; }, // a paleta pode mudar de cena para cena
+      m: (arq) => '/m/' + encodeURIComponent(arq), img: (arq) => IMGS[arq], webgl, desenhar3d,
+      clamp, lerp, easeOut, easeIn, easeInOut, easeBack, aleat, retArred, montar, escrever, pop, sobe, entra, cor, pilha, icone,
+    };
+    if (typeof mod.preparar === 'function') await mod.preparar(api);
+    CENAS[id] = (c, t) => mod.desenhar(api, c, t);
+  }
+}
 function desenharFundo3d(t, atual) {
   const f3 = atual && atual.fundo3d !== undefined ? atual.fundo3d : CFG.fundo3d;
   if (!f3 || !window.TRES) return;
@@ -1481,6 +1513,7 @@ async function desenharQuadro(t) {
     window.BLOCOS = await import('/blocos.js');
     await window.BLOCOS.preparar(CFG);
   }
+  if (CFG.cenasUsuario?.length) await prepararCenasUsuario();
   window.PRONTO = true;
 })().catch((e) => { window.ERRO = String(e?.message || e); });
 </script>

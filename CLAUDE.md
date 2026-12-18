@@ -72,7 +72,9 @@ Todo conteúdo gerado é **mobile-first, vertical, proporção 9:16**.
 - **Antes de usar um estilo, transição, música, efeito, tema ou cena, confira se existe** (`node motor\premium.mjs`, `node motor\visuais.mjs`,
   `node motor\efeitos.mjs`, `node motor\sons.mjs`). Sem o kit: sem música (ou a do usuário), efeitos só os que ele importou, cenas só as
   da página (titulo, texto, lista, numero, cards, comparacao, passos, grafico, tabela, imagem, alerta, pergunta, final, cinetico, terminal, video).
-  O que faltar o motor pula com um aviso; avise o usuário na última mensagem.
+  O que faltar o motor pula com um aviso; avise o usuário na última mensagem. **Pedido de vídeo animado que nenhuma cena faz** (ex.: "um sistema
+  solar em 3D") → o Claude **cria uma cena do usuário** em `cenas\<id>\` (2D ou 3D com three.js, também no grátis), testa e usa; ela fica
+  no menu Cenas para os próximos vídeos (skill video-animado, "CENAS DO USUÁRIO"). Nunca copiar personagem/logo/textura de jogo ou marca.
 - Coisa nova criada para um usuário (estilo, música, efeito) vai no motor (`visuais.mjs`, `musica.mjs`, `efeitos.mjs`), nunca dentro de `premium\`
   (a pasta do kit é trocada inteira quando sai versão nova dele).
 
@@ -188,7 +190,7 @@ O que é GLOBAL fica fora, na pasta principal; o que é de UM vídeo fica na pas
 pasta principal. A pasta principal fica só com:
 ```
 Abrir VolktraEditor.bat · Instalar VolktraEditor.bat · Atualizar VolktraEditor.bat · LEIA-ME.txt · README.md · CLAUDE.md · package.json · package-lock.json
-.claude\  exemplos\  fontes\  interface\  licencas\  modelos-voz\  motor\  node_modules\  premium\ (só com o Kit Premium)  projetos\  sons\
+.claude\  cenas\  exemplos\  fontes\  interface\  licencas\  modelos-voz\  motor\  node_modules\  premium\ (só com o Kit Premium)  projetos\  sons\
 ```
 - **`exemplos\`** — os MODELOS de `edicao.json` (é daqui que se copia ao montar um vídeo novo):
   `somente-video`, `video-narracao`, `tutorial` (só o edicao.json, sem vídeo), `animado` (estilo Explicativo, com `Gerar exemplo animado.bat`),
@@ -204,8 +206,10 @@ Abrir VolktraEditor.bat · Instalar VolktraEditor.bat · Atualizar VolktraEditor
   `tutorial.html`, `animado.mjs`, `animado.html`, `visuais.mjs` (paletas, ícones, estilos de edição e transições),
   `premium.mjs` (carrega o Kit Premium), `amostras-transicoes.mjs`, `previas-estilos.mjs` (prévias em pé/deitada de cada estilo), `folha.mjs`, `fontes.mjs`, `temas.mjs`,
   `voz.mjs`, `conferir.mjs`, `juntar.mjs`, `ritmo.mjs` (trechos parados), `cortes-animado.mjs` (cortes em pé de animado), `enxugar.mjs` (corta pausas/vícios), `fala.mjs` (tira [Música] e laços do Whisper), `aovivo.mjs` (grava live ao vivo), `chat.mjs` (chat da live), `marca.mjs` (Brand Kit), `cortes.mjs` (vídeo longo → curtos),
-  `carrossel.mjs` (slides em imagem), `midia.mjs` (banco de mídia livre), `efeitos.mjs` (efeitos sonoros), `musica.mjs` (músicas), `sons.mjs` (biblioteca de sons do
+  `carrossel.mjs` (slides em imagem), `midia.mjs` (banco de mídia livre), `cenas.mjs` (cenas do usuário), `efeitos.mjs` (efeitos sonoros), `musica.mjs` (músicas), `sons.mjs` (biblioteca de sons do
   usuário), `dependencias.mjs`, `instalar.mjs`) + `motor\modelos\` (modelo local de ruído).
+- `cenas\` — cenas de vídeo animado criadas pelo Claude para o usuário (`cenas\<id>\cena.js` + `cena.json`; menu Cenas). É do usuário:
+  fora do git e do pacote, a atualização nunca mexe. Criada sozinha na 1ª cena.
 - `modelos-voz\` — modelos do Whisper (baixados pelo instalador). `node_modules\` — bibliotecas (o instalador refaz).
 - `projetos\voz-<nome>\` — uma pasta por narração aprimorada (ver "APRIMORADOR DE VOZ").
 - Uma pasta `video-*` com um arquivo `oculto.txt` não aparece em "Meus vídeos". Apagar o `oculto.txt` faz voltar.
@@ -231,7 +235,7 @@ Os detalhes de cada área ficam fora deste arquivo (para ele não pesar em todo 
 |---|---|
 | Editar vídeo: somente vídeo (pausas, fundo/rosto, recorte), webcam por cima, vídeo + narração | `.claude\skills\editar-video\referencia.md` |
 | Vídeo tutorial | `.claude\skills\video-tutorial\referencia.md` |
-| Vídeo animado: cenas, estilos de edição, transições, motion design, elementos 3D | `.claude\skills\video-animado\referencia.md` |
+| Vídeo animado: cenas, estilos de edição, transições, motion design, elementos 3D, cenas do usuário (`cenas\`) | `.claude\skills\video-animado\referencia.md` |
 | Cortes para Shorts (live ao vivo, chat, revisão, layout, rosto, link) | `.claude\skills\cortes\referencia.md` |
 | Carrossel / post | `.claude\skills\carrossel\referencia.md` |
 | Kit Premium (só quando a pasta `premium\` existe): legenda gigante/emoji/colorida/tremer, elementos por cima, filtros de cor, modelos por área, ganchos, músicas e sons novos | `premium\docs\kit.md` |

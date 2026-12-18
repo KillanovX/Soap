@@ -1,6 +1,6 @@
 ---
 name: video-animado
-description: Cria um vídeo animado do ZERO no VolktraEditor (tipo "animado") — explicativo/motion graphics a partir só do roteiro, sem vídeo gravado, em 18 estilos de edição (Explicativo, Cinético, Pixel Pop, Notícia, Caderno, Neon, Tipografia 3D, Showreel, Promo de app, Historinha, Anúncio 3D, Marketing 3D, Conversa 3D, História com avatares, Quiz, Qual você prefere, Jornada, Explicador) e 26 transições (inclui chicote/whip pan, cubo, voo, rebobinar, tinta, papel rasgado, luz, fatias, virar, diagonal, tremor); cenas de motion design: texto 3D, túnel de anéis, letras recortadas, chuva de formas 3D, partículas formando texto/logo, bolhas iridescentes, campo de pontos, painel de números, roleta de palavras, barra de busca com cursor, mural de imagens; e as clássicas: cenas de título, frase, lista, número que conta, cards, comparação, passo a passo, gráfico, tabela, imagem do usuário, alerta, pergunta, texto cinético, terminal/chat, ELEMENTOS 3D (three.js: moeda, celular, gráfico 3D, diamante, globo, formas, modelo .glb, fundo 3D) e final. Narração e materiais (cards, ícones, imagens) são opcionais. Use quando o pedido.json tiver tipo/formato "animado" ou pedirem um vídeo "do zero", "explicativo", "animado", "sem material".
+description: Cria um vídeo animado do ZERO no VolktraEditor (tipo "animado") — e cria CENAS NOVAS na biblioteca do usuário (cenas\, 2D ou 3D) quando o roteiro pede algo que nenhuma cena faz (ex.: um sistema solar em 3D), reaproveitadas nos próximos vídeos — explicativo/motion graphics a partir só do roteiro, sem vídeo gravado, em 18 estilos de edição (Explicativo, Cinético, Pixel Pop, Notícia, Caderno, Neon, Tipografia 3D, Showreel, Promo de app, Historinha, Anúncio 3D, Marketing 3D, Conversa 3D, História com avatares, Quiz, Qual você prefere, Jornada, Explicador) e 26 transições (inclui chicote/whip pan, cubo, voo, rebobinar, tinta, papel rasgado, luz, fatias, virar, diagonal, tremor); cenas de motion design: texto 3D, túnel de anéis, letras recortadas, chuva de formas 3D, partículas formando texto/logo, bolhas iridescentes, campo de pontos, painel de números, roleta de palavras, barra de busca com cursor, mural de imagens; e as clássicas: cenas de título, frase, lista, número que conta, cards, comparação, passo a passo, gráfico, tabela, imagem do usuário, alerta, pergunta, texto cinético, terminal/chat, ELEMENTOS 3D (three.js: moeda, celular, gráfico 3D, diamante, globo, formas, modelo .glb, fundo 3D) e final. Narração e materiais (cards, ícones, imagens) são opcionais. Use quando o pedido.json tiver tipo/formato "animado" ou pedirem um vídeo "do zero", "explicativo", "animado", "sem material".
 ---
 
 # Vídeo animado (feito do zero)
@@ -62,7 +62,34 @@ explicitamente é obrigatório**: o vídeo tem que ter cada cena, elemento e efe
 3. **Tempos pedidos**: sem narração, use `dur` em cada cena para bater os tempos do roteiro (confira com `--tempos`);
    com narração, os tempos da fala mandam e o pedido "em tal segundo" vira "na frase que fala disso".
 4. **Antes de entregar**, faça a lista dos pedidos do roteiro e confira um por um na prévia/folha (`folha.mjs --de final`).
-   O que for impossível no motor (ex.: um efeito que não existe), faça o mais parecido e **diga isso na última mensagem**.
+   Pedido que **nenhuma cena faz** (nem do motor, nem do kit, nem as cenas do usuário) → **crie uma CENA DO USUÁRIO** (seção abaixo);
+   só o que for pequeno demais para valer uma cena (um detalhe de cor, um efeito de meio segundo) vira "o mais parecido" + aviso.
+
+## CENAS DO USUÁRIO — quando o pedido pede algo que ainda não existe (REGRA)
+O programa cresce com o usuário: o que ele pede e não existe vira uma cena nova na **biblioteca dele** (`cenas\<id>\`, menu **Cenas**),
+que vale para todos os próximos vídeos. Funciona na versão grátis (2D e 3D com three.js) e com o Kit Premium.
+1. **Antes de criar, procure**: `node motor\cenas.mjs` lista as cenas que ele já tem (id, nome, campos). Se uma serve (ou serve com um
+   campo novo), use/ajuste essa. "Igual ao vídeo anterior": abra o `edicao.json` daquele projeto e reaproveite as cenas dele.
+2. **Criar**: `node motor\cenas.mjs --nova <id> --nome "Nome claro" [--3d] --descricao "o que ela mostra"` → escreve `cena.json` e
+   um `cena.js` de modelo que já funciona, com a API inteira comentada no topo (ver também referencia.md, "CENAS DO USUÁRIO").
+   id curto, sem acento, que diga o que é (`sistema-solar`, `grafico-pizza-3d`, `contador-dinheiro`).
+3. **Escreva o desenho** no `cena.js` e os **campos** no `cena.json` (`campos`: cada campo que a cena lê, com o que é; `exemplo`: uma
+   cena de exemplo que o teste usa). Faça a cena **reutilizável**: o que muda de vídeo para vídeo vem de campos (`titulo`, `txt`,
+   cores, quantidade, `camera`, `hora: "noite"`...), com padrão bom quando o campo falta. Cores da paleta do vídeo (`api.cor`), textos
+   com `api.montar`/`api.escrever` (mesmo visual das outras cenas), dentro da área segura `api.A`.
+4. **Teste antes de usar**: `node motor\cenas.mjs --testar <id>` (vídeo de teste em `cenas\<id>\teste\` + miniatura do menu) e
+   `--testar <id> --horizontal` se o vídeo for deitado. Olhe os quadros (`folha.mjs --pasta cenas\<id>\teste --de final --cada 0.5`).
+   Erro na página aparece como "[erro na página]": corrija e teste de novo.
+5. **Use no vídeo**: `{ "tipo": "<id>", ...campos }` no `edicao.json`, como qualquer cena (dur, transição, carimbos e legenda valem igual).
+6. **Ajuste pedido depois** ("deixe os planetas maiores"): mude o `cena.js` dela **sem quebrar os vídeos antigos** — comportamento novo
+   entra por campo novo (com o padrão = como era), ou crie uma variação `<id>-2`. Rode o `--testar` de novo.
+7. **Última mensagem**: diga que criou (ou mudou) a cena "Nome", que ela fica no menu **Cenas** e vale para os próximos vídeos.
+- Regras do código: só `t` decide o quadro (nada de `Math.random()`/`Date.now()`: use `api.aleat(semente)`); 3D com `"usa3d": true`
+  e o renderizador da api (`api.desenhar3d`); nada de internet (nem fonte, nem imagem, nem biblioteca de fora: só three.js e os arquivos
+  da pasta da cena/do vídeo); nada de IA gerando imagem. Coisa grande (um "mundo") = monte no `preparar()` uma vez e só mexa no `desenhar()`.
+- **Nunca copie** personagem, logo, textura, nome ou cenário de jogo/filme/marca que existe (ex.: "Minecraft" → um mundo de blocos
+  **original**, com outras cores, sem Steve/Creeper, sem o nome do jogo na tela). Diga isso ao usuário na última mensagem.
+- Não crie cena para o que já existe no motor (texto, lista, cards, número, gráfico, 3D simples de objeto…): cena nova é para o que falta.
 
 ## Tipos de cena (resumo — detalhes no topo do animado.mjs)
 | tipo | para quê |

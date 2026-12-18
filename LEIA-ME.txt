@@ -38,6 +38,7 @@ AS OUTRAS PASTAS (nao precisa mexer)
   interface\     a tela do VolktraEditor
   fontes\        as fontes da legenda
   sons\          seus efeitos e musicas importados (menu Sons e musicas)
+  cenas\         cenas de video animado que o Claude criou para voce (menu Cenas)
   modelos-voz\   reconhecimento de fala (baixado pelo instalador)
   node_modules\  bibliotecas (o instalador refaz se apagar)
   .claude\       instrucoes do assistente Claude Code

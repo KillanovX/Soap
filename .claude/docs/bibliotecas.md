@@ -52,3 +52,11 @@ importados pelo usuário. Filtro Tudo/Meus/Do programa, busca, e cada cartão mo
   (`estilo`, `cor`, `destaque`, `contorno`, `caixaTexto`, `maiusculas: false`).
 - **Ao montar o `edicao.json`, copiar esses campos para `"legenda"`** junto com fonte/tamanho/y.
   Os textos que pulam (carimbos) não mudam com o tema.
+
+## CENAS (menu Cenas — cenas do vídeo animado criadas pelo Claude para o usuário)
+- Pasta `cenas\<id>\` na pasta principal (do usuário, como `sons\`): `cena.json` + `cena.js` + `teste\` + `previa.jpg`. Motor: `motor\cenas.mjs`
+  (lista, `--nova`, `--testar`); o `animado.mjs` aceita os ids dela como tipos de cena. Como criar e a API: skill video-animado
+  ("CENAS DO USUÁRIO" na SKILL.md e na referencia.md).
+- Tela: `interface\cenas-usuario.mjs` (rotas `/api/cenas-usuario[/<id>/previa|teste|testar|apagar]`; apagar = rota própria com
+  `confirmado: true`) + `interface\publico\cenas-usuario.js` (módulo `CU`, CSS no `ferramentas.css`). Contador no menu.
+- O atualizador nunca toca em `cenas\` (`protegido()`); o empacotar não leva (não está na lista do pacote).

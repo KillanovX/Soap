@@ -30,6 +30,7 @@ import { rotasPerfis } from './roteiro-perfis.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
 import { criarEditorCenas } from './editor-cenas.mjs';
 import { criarMidia } from './midia.mjs';
+import { criarCenasUsuario } from './cenas-usuario.mjs';
 import { criarAtualizacoes } from './atualizacoes.mjs';
 import { temPremium, infoKit, PASTA_PREMIUM, sincronizarFontes, listarJsonKit, lerJsonKit } from '../motor/premium.mjs';
 import { planejarLimpeza, limpar as limparTemporarios } from './limpeza.mjs';
@@ -75,6 +76,7 @@ const editor = criarEditor(RAIZ, PROJETOS, { saida: (id) => {
 } });
 const editorCenas = criarEditorCenas({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const midia = criarMidia({ pastaDoProjeto: (id) => pastaDoProjeto(id), log: (...a) => console.log(...a) });
+const cenasUsuario = criarCenasUsuario({ RAIZ, enviarArquivo: (...a) => enviarArquivo(...a), log: (...a) => console.log(...a) }); // menu Cenas (cenas\)
 const editorTela = criarEditorTela({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, enviarArquivo: (...a) => enviarArquivo(...a), editorClaude: editor, log: (...a) => console.log(...a) });
 const animados = criarRotasAnimado({ RAIZ, PROJETOS, pastaDoProjeto: (id) => pastaDoProjeto(id), slug: (t) => slug(t), ffmpeg }); // cortes em pé de animado + foto da thumbnail
 const revisao = criarRevisao({ RAIZ, pastaDoProjeto: (id) => pastaDoProjeto(id), ffmpeg, log: (...a) => console.log(...a) });
@@ -428,6 +430,7 @@ function trabalhoRodando() {
   if (aoVivo?.ocupado()) return 'tem live sendo gravada';
   if (revisao.ocupado()) return 'tem cortes sendo gerados';
   if (editorTela.ocupado() || editorCenas.ocupado()) return 'tem vídeo sendo gerado pelo editor';
+  if (cenasUsuario.ocupado()) return 'tem uma cena sendo testada';
   try { if (youtube.contexto()?.uploads?.listar().some((i) => ['enviando', 'na-fila', 'thumb'].includes(i.status))) return 'tem upload do YouTube em andamento'; } catch {}
   return null;
 }
@@ -1155,6 +1158,7 @@ const servidor = http.createServer(async (req, res) => {
     if (await editorTela.rotas(req, res, rota, { json, lerCorpo, slug })) return;
     if (await editorCenas.rotas(req, res, rota, url, { json, lerCorpo, slug })) return;
     if (await midia.rotas(req, res, rota, { json, lerCorpo })) return;
+    if (await cenasUsuario.rotas(req, res, rota, { json, lerCorpo })) return;
 
     // POST /api/projetos/<id>/editar { ajuste?, modelo? }  (sem ajuste = edição completa a partir do pedido;
     // modelo = fable|opus|sonnet|haiku, vazio = padrão da conta — lista em interface\edicao-claude.mjs)

@@ -567,6 +567,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
     Estilos de vídeo
   </button>
+  <button class="menu-item" data-tela="cenasusuario">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7z"/><path d="m3 7 9 5 9-5M12 12v10"/></svg>
+    Cenas <span class="contador" id="contador-cenas">0</span>
+  </button>
   <button class="menu-item" data-tela="biblioteca">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h4v16H4zM10 4h4v16h-4z"/><path d="m16 5 3.8-1 2.2 15.5-3.8 1z"/></svg>
     Importar biblioteca
@@ -1236,7 +1240,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
           <button class="chip" data-txt="- Texto palavra por palavra (cinético): &quot;___&quot;">+ Texto animado</button>
           <button class="chip" data-txt="- Janela digitando / chat: &quot;___&quot;">+ Terminal/chat</button>
         </div>
-        <p class="dica livre-aviso escondido" id="a-livre-aviso"><b>Estilo livre:</b> detalhe bem o que você quer em cada momento do vídeo, de preferência com o tempo, por exemplo: <i>[0:00–0:03] gancho com texto gigante · [0:03–0:08] 3 cards · [0:08–0:12] moeda 3D girando · giro na troca · [0:12–0:15] chamada final</i>. O que você não disser, o Claude decide.</p>
+        <p class="dica livre-aviso escondido" id="a-livre-aviso"><b>Estilo livre:</b> detalhe bem o que você quer em cada momento do vídeo, de preferência com o tempo, por exemplo: <i>[0:00–0:03] gancho com texto gigante · [0:03–0:08] 3 cards · [0:08–0:12] moeda 3D girando · giro na troca · [0:12–0:15] chamada final</i>. O que você não disser, o Claude decide. Pediu algo que o programa ainda não tem (ex.: <i>um sistema solar em 3D</i>)? O Claude <b>cria a cena</b> e ela fica no menu <b>Cenas</b> para os próximos vídeos.</p>
       </div>
 
       <div class="bloco largo">
@@ -1959,6 +1963,18 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   </section>
 
   <!-- ================= BIBLIOTECA DE SONS E MÚSICAS (interfacepublicoerramentas.js: SN) ================= -->
+  <section class="tela" id="tela-cenasusuario">
+    <h1>Cenas <em>criadas</em></h1>
+    <p class="sub">Cenas novas que o Claude criou para os seus vídeos animados, quando você pediu algo que o programa ainda não tinha (um sistema solar em 3D, um gráfico diferente, uma animação própria…). Elas ficam aqui e valem para todos os próximos vídeos, inclusive no estilo <b>Livre</b>.</p>
+    <div class="bloco largo">
+      <h2>Como criar e mudar</h2>
+      <p class="dica" style="margin-left:0"><b>Criar:</b> no roteiro do vídeo animado, descreva o que quer ver, de preferência com o tempo (ex.: <i>[0:05–0:12] um sistema solar 3D com a câmera girando em volta</i>). Se nenhuma cena faz isso, o Claude cria uma, testa e usa no vídeo.<br>
+      <b>Usar de novo:</b> é só pedir de novo (ex.: <i>"igual ao sistema solar do vídeo anterior, agora com mais planetas"</i>).<br>
+      <b>Mudar:</b> peça no roteiro (ex.: <i>"na cena Sistema solar, deixe os planetas maiores"</i>). A primeira vez de uma cena complexa demora mais e usa mais do seu Claude; depois fica rápido.</p>
+    </div>
+    <div class="cu-grade" id="cu-grade"></div>
+  </section>
+
   <section class="tela" id="tela-midia">
     <h1>Banco de <em>mídia</em></h1>
     <p class="sub">Fotos e vídeos <b>livres de direitos</b> para ilustrar os seus vídeos, direto dos bancos oficiais (Pexels, Pixabay, Openverse e Wikimedia Commons). Baixa para a pasta <b>materiais</b> do vídeo, com o crédito do autor. Nada é gerado por IA.</p>
@@ -2915,6 +2931,7 @@ function irPara(tela) {
   if (tela === 'animado' && typeof AN !== 'undefined') AN.atualizarEstilos?.();
   if (tela === 'youtube') YT.abrir();
   if (tela === 'midia' && typeof BM !== 'undefined') BM.abrir();
+  if (tela === 'cenasusuario' && typeof CU !== 'undefined') CU.abrir(); else if (typeof CU !== 'undefined') CU.parar();
   // telas de interface\publico\ferramentas.js
   if (tela === 'thumb' && typeof TH !== 'undefined') TH.abrir();
   if (tela === 'gravar' && typeof GR !== 'undefined') GR.abrir();
@@ -5176,6 +5193,7 @@ fetch('/api/info').then(r => r.json()).then(d => {
 <script src="/editor.js"></script>
 <script src="/cenas.js"></script>
 <script src="/midia.js"></script>
+<script src="/cenas-usuario.js"></script>
 <script src="/tema.js"></script>
 </body>
 </html>

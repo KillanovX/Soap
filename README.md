@@ -323,6 +323,16 @@ Cada estilo é um molde: **Fazer vídeo**, **Prévia**, **Pedir ajuste** (o Clau
 </details>
 
 <details>
+<summary><b>Cenas</b> — cenas novas que o Claude cria para você quando o programa ainda não tem o que você pediu</summary>
+<br>
+
+Pediu no roteiro do vídeo animado algo que nenhuma cena faz (ex.: *um sistema solar em 3D com a câmera girando*)? O Claude cria
+uma **cena nova** (2D ou 3D com three.js, também na versão grátis), testa e usa no vídeo. Ela fica na pasta `cenas\` e no menu
+**Cenas**, com miniatura e vídeo de teste, e vale para todos os próximos vídeos: é só pedir de novo, ou pedir um ajuste nela.
+Quanto mais você usa, mais o programa sabe fazer do seu jeito.
+</details>
+
+<details>
 <summary><b>Importar biblioteca</b> — crie um estilo novo a partir de um vídeo de exemplo que você gosta</summary>
 <br>
 
