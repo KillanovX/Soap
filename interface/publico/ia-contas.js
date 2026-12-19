@@ -24,7 +24,12 @@ window.IA = (() => {
       headers: { 'Content-Type': 'application/json', ...(opts.headers || {}) },
     });
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j.erro || 'Operação falhou.');
+    if (!r.ok) {
+      if (r.status === 404 && !j.erro) {
+        throw new Error('O servidor em execução é anterior a esta tela. Feche completamente o VolktraEditor e abra de novo.');
+      }
+      throw new Error(j.erro || `Operação falhou (HTTP ${r.status}).`);
+    }
     return j;
   }
 
@@ -343,11 +348,18 @@ window.IA = (() => {
     $('#ia-m-criar').onclick = async () => {
       const provedor = $('#ia-m-form').dataset.prov || 'antigravity';
       const nome = $('#ia-m-nome').value.trim();
+      const btn = $('#ia-m-criar');
+      btn.disabled = true;
       try {
         const nova = await req('/api/ia/contas', { method: 'POST', body: JSON.stringify({ provedor, nome }) });
         await carregar(false);
         abrirModalLogin(nova);
-      } catch (e) { msg(e.message, 'erro'); }
+      } catch (e) {
+        msg(e.message, 'erro');
+        alert(e.message);
+      } finally {
+        btn.disabled = false;
+      }
     };
     $('#ia-m-btn-nav').onclick = () => iniciarLogin('navegador');
     $('#ia-m-btn-cod').onclick = () => iniciarLogin('codigo');
