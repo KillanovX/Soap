@@ -14,7 +14,7 @@ import { EFEITOS } from '../motor/efeitos.mjs';
 import { MUSICAS as MUSICAS_PROGRAMA } from '../motor/musica.mjs';
 import { TEMAS, TEMA_PADRAO, limparTema } from '../motor/temas.mjs';
 import { criarEditor } from './edicao-claude.mjs';
-import { escolha as escolhaClaude, salvarEscolha as salvarEscolhaClaude } from './claude-escolha.mjs';
+import { escolha as escolhaClaude, salvarEscolha as salvarEscolhaClaude, contasIA, infoIA } from './claude-escolha.mjs';
 import { gerarRoteiro } from './roteiro-claude.mjs';
 import { promptEstilo, modeloDoEstilo } from './biblioteca.mjs';
 import { pathToFileURL } from 'node:url';
@@ -1144,12 +1144,57 @@ const servidor = http.createServer(async (req, res) => {
     me = rota.match(/^\/estilos-importados\/([a-z0-9-]+)\/exemplo\.mp4$/);
     if (me && req.method === 'GET') return enviarArquivo(req, res, path.join(pastaDoEstilo(me[1]), 'exemplo.mp4'), url.searchParams.has('baixar') ? `estilo-${me[1]}.mp4` : null);
 
-    // ---------- "Editar agora": o Claude Code edita o vídeo ----------
-    if (rota === '/api/claude' && req.method === 'GET') return json(res, 200, { ...editor.infoClaude(), escolha: escolhaClaude() });
-    // POST /api/claude/escolha { modelo?, esforco? } — modelo e esforço que valem para TUDO que o app pede ao Claude
+    // ---------- "Editar agora": Claude Code e Antigravity (ACP) com múltiplas contas e fallback ----------
+    if (rota === '/api/claude' && req.method === 'GET') {
+      const atualizar = url.searchParams.get('atualizar') === '1';
+      return json(res, 200, await infoIA({ atualizarStatus: atualizar, atualizarCota: atualizar }));
+    }
+    // POST /api/claude/escolha { contaId?, modelo?, esforco? } — vale para TUDO que o app pede às IAs
     if (rota === '/api/claude/escolha' && req.method === 'POST') {
       let d = {}; try { d = JSON.parse((await lerCorpo(req, 10_000)) || '{}'); } catch {}
       return json(res, 200, salvarEscolhaClaude(d));
+    }
+
+    // ---------- Contas de IA (Antigravity + Claude) e fila ordenável de fallback ----------
+    if (rota === '/api/ia/contas' && req.method === 'GET') {
+      const atualizar = url.searchParams.get('atualizar') === '1';
+      return json(res, 200, await infoIA({ atualizarStatus: atualizar, atualizarCota: atualizar }));
+    }
+    if (rota === '/api/ia/contas' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
+      try { return json(res, 201, contasIA.criarConta(d)); }
+      catch (e) { return json(res, 400, { erro: e.message }); }
+    }
+    if (rota === '/api/ia/contas/ordem' && req.method === 'POST') {
+      const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
+      try { return json(res, 200, contasIA.reordenar(d.ordem, d.fallbackAutomatico)); }
+      catch (e) { return json(res, 400, { erro: e.message }); }
+    }
+    m = rota.match(/^\/api\/ia\/contas\/([a-zA-Z0-9_-]+)(?:\/(login|login-codigo|login-cancelar|verificar|cota|limpar-cooldown|excluir))?$/);
+    if (m) {
+      const cid = m[1], acao = m[2];
+      try {
+        if (!acao && req.method === 'PUT') {
+          const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
+          return json(res, 200, contasIA.atualizarConta(cid, d));
+        }
+        if (acao === 'login' && req.method === 'POST') {
+          const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
+          return json(res, 200, contasIA.iniciarLogin(cid, { modo: d.modo === 'codigo' ? 'codigo' : 'navegador' }));
+        }
+        if (acao === 'login' && req.method === 'GET') return json(res, 200, contasIA.estadoLogin(cid) || { status: null });
+        if (acao === 'login-codigo' && req.method === 'POST') {
+          const d = JSON.parse((await lerCorpo(req, 10_000)) || '{}');
+          return json(res, 200, contasIA.enviarCodigoLogin(cid, d.codigo));
+        }
+        if (acao === 'login-cancelar' && req.method === 'POST') return json(res, 200, { ok: contasIA.cancelarLogin(cid) });
+        if (acao === 'verificar' && req.method === 'POST') return json(res, 200, await contasIA.verificarStatusConta(cid));
+        if (acao === 'cota' && req.method === 'GET') return json(res, 200, await contasIA.consultarCotaConta(cid));
+        if (acao === 'limpar-cooldown' && req.method === 'POST') return json(res, 200, contasIA.limparCooldown(cid));
+        if (acao === 'excluir' && req.method === 'DELETE') return json(res, 200, contasIA.removerConta(cid));
+      } catch (e) {
+        return json(res, 400, { erro: e.message });
+      }
     }
     if (await aoVivo.rotas(req, res, rota, { json, lerCorpo, slug })) return;
     if (await revisao.rotas(req, res, rota, { json, lerCorpo, slug })) return;
@@ -1177,7 +1222,7 @@ const servidor = http.createServer(async (req, res) => {
         try { await new Promise((ok, falha) => { const p = spawn(process.execPath, [path.join(RAIZ, 'motor', 'aovivo.mjs'), '--pasta', pasta, '--juntar'], { windowsHide: true }); p.on('close', (c) => (c === 0 ? ok() : falha(new Error('Não consegui juntar a gravação da live.')))); }); }
         catch (e) { return json(res, 400, { erro: e.message }); }
       }
-      try { return json(res, 200, editor.iniciar(slug(m[1]), d.ajuste, String(d.modelo || ''))); }
+      try { return json(res, 200, editor.iniciar(slug(m[1]), d.ajuste, String(d.modelo || ''), String(d.esforco || ''), d.contaId)); }
       catch (e) { return json(res, 400, { erro: e.message }); }
     }
     // GET /api/projetos/<id>/previsto?ajuste=1 — quanto uma edição do Claude costuma levar (mediana das últimas do mesmo tipo)

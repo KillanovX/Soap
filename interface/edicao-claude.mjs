@@ -19,8 +19,16 @@ const FERRAMENTAS = ['Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill',
   'PowerShell(node:*)', 'PowerShell(Get-ChildItem:*)', 'PowerShell(Get-Content:*)',
   'Bash(node:*)', 'Bash(ls:*)', 'Bash(cat:*)'];
 const MAX_ETAPAS = 300;
-// modelo e esforço que o usuário escolhe na tela: lista e escolha guardada em interface\claude-escolha.mjs
-import { MODELOS, ESFORCOS, resolver, argsModelo, esforcoSuportado } from './claude-escolha.mjs';
+// modelo, esforço e contas que o usuário escolhe na tela: lista e escolha guardada em interface\claude-escolha.mjs
+import {
+  MODELOS,
+  ESFORCOS,
+  contasIA,
+  resolver,
+  esforcoSuportado,
+} from './claude-escolha.mjs';
+import { executarComFallback } from './ia-executor.mjs';
+import { resolverBinarioAntigravity, resolverBinarioClaude } from './ia-contas.mjs';
 import { PASTA_PREMIUM } from '../motor/premium.mjs';
 export { MODELOS };
 
@@ -34,7 +42,7 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
   const SAIDA = (id) => (typeof opcoes.saida === 'function' ? opcoes.saida(id) : opcoes.saida) || 'video_editado.mp4';
   const fila = [];                 // ids esperando
   const trabalhos = new Map();     // id -> estado (em memória; também vai para o claude.json)
-  let rodando = null;              // { id, proc }
+  let rodando = null;              // { id, proc, cancelarIA }
 
   const pasta = (id) => path.join(PROJETOS, `${PREFIXO}${id}`);
   const arqEstado = (id) => path.join(pasta(id), 'trabalho', 'claude.json');
@@ -88,19 +96,31 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     if (e.etapas.length > MAX_ETAPAS) e.etapas.splice(0, e.etapas.length - MAX_ETAPAS);
   };
 
-  // o Claude Code está instalado? (cache de 1 min)
+  // algum CLI de IA (Claude Code ou Antigravity) está instalado? (cache de 1 min)
   let cacheClaude = null;
   function claudeInstalado() {
     if (cacheClaude && Date.now() - cacheClaude.em < 60_000) return cacheClaude.ok;
-    const r = spawnSync('claude', ['--version'], { shell: true, encoding: 'utf8', windowsHide: true });
-    cacheClaude = { em: Date.now(), ok: r.status === 0 && /\d+\.\d+/.test(r.stdout || ''), versao: (r.stdout || '').trim() };
+    const cl = resolverBinarioClaude();
+    const ag = resolverBinarioAntigravity();
+    cacheClaude = {
+      em: Date.now(),
+      ok: cl.ok || ag.ok,
+      versao: cl.versao || ag.versao || '',
+      claude: cl,
+      antigravity: ag,
+    };
     return cacheClaude.ok;
   }
 
-  function montarPrompt(id, ajuste, temSaida) {
+  function montarPrompt(id, ajuste, temSaida, conta = null) {
+    const ehAntigravity = conta?.provedor === 'antigravity';
     const base = [
       'Você está rodando SOZINHO, chamado pelo botão "Editar agora" da interface do VolktraEditor.',
       'Não há ninguém para responder perguntas: nunca pergunte nada, decida da melhor forma e anote as dúvidas.',
+      ...(ehAntigravity ? [
+        'IMPORTANTE (Antigravity): você NÃO tem a ferramenta Skill do Claude Code.',
+        'Antes de começar, LEIA o arquivo CLAUDE.md na raiz e o arquivo .claude\\skills\\<skill>\\SKILL.md (e referencia.md quando houver) correspondente ao tipo do pedido usando sua ferramenta de leitura de arquivo.',
+      ] : []),
       'Antes de cada etapa, escreva UMA frase curta dizendo o que vai fazer (ex.: "Reconhecendo a fala do vídeo...").',
       'A descrição (description) de cada comando também deve ser em português, curta (o usuário vê na tela).',
       'Para comandos, use só "node" (os scripts do motor, ou node -e para pequenas tarefas como converter um .bat para CRLF).',
@@ -187,10 +207,11 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     return [...base, '', ...tarefa, '', ...fim].join('\n');
   }
 
-  // frase amigável para cada ferramenta que o Claude usa
+  // frase amigável para cada ferramenta que o Claude ou o Antigravity usa
   function descreverFerramenta(nome, inp = {}) {
     const cmd = String(inp.command || '');
     const arq = inp.file_path ? path.basename(inp.file_path) : '';
+    const n = String(nome || '').toLowerCase();
     if (/transcrever\.mjs/.test(cmd)) return 'Reconhecendo a fala (Whisper)';
     if (/tutorial\.mjs/.test(cmd)) return /--ate\s+tela/.test(cmd) ? 'Juntando a gravação de tela' : 'Gerando o vídeo tutorial';
     if (/animado\.mjs/.test(cmd)) return /--previa/.test(cmd) ? 'Desenhando a prévia das cenas' : /--tempos/.test(cmd) ? 'Calculando o tempo das cenas' : /--t\s/.test(cmd) ? 'Olhando um quadro de perto' : 'Desenhando o vídeo animado';
@@ -208,10 +229,10 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     if (/cortes\.mjs/.test(cmd)) return /--texto/.test(cmd) ? 'Lendo a transcrição para achar os melhores trechos' : /--so\s/.test(cmd) ? 'Refazendo um corte' : 'Gerando os cortes';
     if (/carrossel\.mjs/.test(cmd)) return /--so\s/.test(cmd) ? 'Refazendo um slide' : 'Desenhando os slides do carrossel';
     if (nome === 'Skill') return `Consultando o guia "${inp.skill || ''}"`;
-    if (nome === 'Read') return /\.(png|jpe?g)$/i.test(arq) ? `Olhando ${arq}` : `Lendo ${arq}`;
-    if (nome === 'Write') return `Escrevendo ${arq}`;
-    if (nome === 'Edit') return `Ajustando ${arq}`;
-    if (nome === 'Glob' || nome === 'Grep') return 'Procurando arquivos';
+    if (['read', 'view_file', 'read_file'].includes(n)) return /\.(png|jpe?g)$/i.test(arq) ? `Olhando ${arq}` : `Lendo ${arq || 'arquivo'}`;
+    if (['write', 'write_to_file', 'write_file'].includes(n)) return `Escrevendo ${arq || 'arquivo'}`;
+    if (['edit', 'replace_file_content', 'multi_replace_file_content', 'edit_file', 'sed_file'].includes(n)) return `Ajustando ${arq || 'arquivo'}`;
+    if (['glob', 'grep', 'grep_search', 'find_by_name', 'list_dir'].includes(n)) return 'Procurando arquivos';
     if (cmd) return inp.description || 'Rodando um comando';
     return nome;
   }
@@ -370,58 +391,89 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
   }
 
   function chamarClaude(id, e) {
-    etapa(e, 'sistema', 'Chamando o Claude...');
-    gravar(id);
-
     const saidaAntes = (() => { try { return fs.statSync(path.join(pasta(id), SAIDA(id))).mtimeMs; } catch { return 0; } })();
-    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--permission-mode', 'acceptEdits',
-      ...argsModelo(e.modelo || '', e.esforco || ''),
-      '--allowedTools', ...FERRAMENTAS.map((f) => `"${f}"`)];
-    const proc = spawn('claude', args, { cwd: RAIZ, shell: true, windowsHide: true, env: { ...process.env } });
-    rodando = { id, proc };
-    // o pedido vai pela entrada (sem problema de aspas)
-    proc.stdin.end((opcoes.prompt || montarPrompt)(id, e.ajuste, saidaAntes > 0));
+    let cancelarIA = null;
+    rodando = { id, proc: null, cancelarIA: () => cancelarIA?.() };
+    let ultimoTexto = '';
 
-    let resto = '', stderr = '', ultimoTexto = '';
-    proc.stdout.on('data', (b) => {
-      resto += b.toString('utf8');
-      const linhas = resto.split('\n'); resto = linhas.pop();
-      for (const l of linhas) {
-        let j; try { j = JSON.parse(l); } catch { continue; }
-        if (j.type === 'system' && j.subtype === 'init') etapa(e, 'sistema', `Claude conectado${j.model ? ` (${j.model})` : ''}`);
-        if (j.type === 'assistant') for (const c of j.message?.content || []) {
-          if (c.type === 'text' && c.text.trim()) { ultimoTexto = c.text.trim(); etapa(e, 'claude', ultimoTexto); }
-          if (c.type === 'tool_use') etapa(e, 'acao', descreverFerramenta(c.name, c.input));
+    const gerarPrompt = (conta) => {
+      if (opcoes.prompt) {
+        const p = opcoes.prompt(id, e.ajuste, saidaAntes > 0, conta);
+        if (conta?.provedor === 'antigravity') {
+          return 'IMPORTANTE (Antigravity): você NÃO tem a ferramenta Skill do Claude Code; leia CLAUDE.md e os arquivos .claude\\skills\\...\\SKILL.md necessários com sua ferramenta de leitura.\n\n' + p;
         }
-        if (j.type === 'result') {
-          e.resultado = { ok: !j.is_error && j.subtype === 'success', texto: j.result || ultimoTexto, custo: j.total_cost_usd ?? null, turnos: j.num_turns ?? null };
-          if (j.permission_denials?.length) e.negados = j.permission_denials.map((d) => d.tool_name + (d.tool_input?.command ? `: ${d.tool_input.command}` : '')).slice(0, 10);
-        }
+        return p;
       }
-      gravar(id);
-    });
-    proc.stderr.on('data', (b) => { stderr += b.toString('utf8'); if (stderr.length > 20000) stderr = stderr.slice(-20000); });
-    proc.on('close', (codigo) => {
+      return montarPrompt(id, e.ajuste, saidaAntes > 0, conta);
+    };
+
+    executarComFallback(contasIA, gerarPrompt, {
+      cwd: RAIZ,
+      modo: 'agente',
+      contaId: e.contaId || '',
+      modelo: e.modelo || '',
+      esforco: e.esforco || '',
+      timeoutMs: 25 * 60_000,
+      aoCancelar: (fn) => { cancelarIA = fn; if (e.cancelado) fn(); },
+      aoEvento: (ev) => {
+        if (ev.tipo === 'etapa') etapa(e, 'sistema', ev.txt);
+        else if (ev.tipo === 'init') {
+          const prov = ev.conta?.provedor === 'antigravity' ? 'Antigravity' : 'Claude';
+          e.provedor = ev.conta?.provedor || 'claude';
+          e.contaUsada = ev.conta?.nome || prov;
+          etapa(e, 'sistema', `${prov} conectado (${ev.conta?.nome || 'padrão'})${ev.model ? ` · ${ev.model}` : ''}`);
+        } else if (ev.tipo === 'texto-bloco') {
+          ultimoTexto = ev.texto;
+          etapa(e, 'claude', ev.texto);
+        } else if (ev.tipo === 'texto') {
+          ultimoTexto += ev.delta;
+        } else if (ev.tipo === 'acao') {
+          etapa(e, 'acao', descreverFerramenta(ev.nome, ev.input));
+        } else if (ev.tipo === 'troca-conta') {
+          etapa(e, 'sistema', `Limite em "${ev.de?.nome}". Retomando em "${ev.para?.nome}" a partir dos arquivos já prontos...`);
+        }
+        gravar(id);
+      },
+    }).then((res) => {
       rodando = null;
       const agora = (() => { try { return fs.statSync(path.join(pasta(id), SAIDA(id))).mtimeMs; } catch { return 0; } })();
       const gerou = agora > saidaAntes;
+      const textoFinal = (res.texto || ultimoTexto || '').trim();
       e.fim = Date.now();
       e.refeito = gerou;
-      // já existia e o Claude só conferiu (estava ok / o ajuste já estava feito) = pronto também
+      e.provedor = res.provedor;
+      e.contaUsada = res.conta?.nome || null;
+      e.tentativas = res.tentativas || [];
+      e.resultado = { ok: true, texto: textoFinal, custo: res.custo ?? null, turnos: res.turnos ?? null };
+      if (res.negados?.length) e.negados = res.negados;
+
       if (e.cancelado) Object.assign(e, { status: 'erro', erro: 'Edição cancelada.' });
-      else if (e.resultado?.ok && agora > 0) { e.status = 'pronto'; e.resumo = e.resultado.texto; }
+      else if (agora > 0) { e.status = 'pronto'; e.resumo = textoFinal; }
       else {
         e.status = 'erro';
-        e.resumo = e.resultado?.texto || null;
-        e.erro = traduzirErro(e.resultado?.ok ? (e.resultado.texto || `O Claude terminou, mas o ${SAIDA(id)} não foi gerado.`) : (e.resultado?.texto || stderr || `código ${codigo}`));
+        e.resumo = textoFinal || null;
+        e.erro = traduzirErro(textoFinal || `A IA terminou, mas o ${SAIDA(id)} não foi gerado.`);
       }
       etapa(e, 'sistema', e.status !== 'pronto' ? 'A edição parou.' : gerou ? (opcoes.textoPronto || 'Vídeo pronto!') : 'Conferido: o vídeo já estava ok (não precisou refazer).');
       gravar(id);
       anotarHistorico(id, e);
       atualizarPedido(id, e.status);
       proximo();
+    }).catch((err) => {
+      rodando = null;
+      e.fim = Date.now();
+      e.tentativas = err.tentativas || [];
+      if (e.cancelado || err.cancelado) Object.assign(e, { status: 'erro', erro: 'Edição cancelada.' });
+      else {
+        e.status = 'erro';
+        e.erro = traduzirErro(err.message);
+      }
+      etapa(e, 'sistema', 'A edição parou.');
+      gravar(id);
+      anotarHistorico(id, e);
+      atualizarPedido(id, e.status);
+      proximo();
     });
-    proc.on('error', (err) => { etapa(e, 'sistema', err.message); });
   }
 
   function atualizarPedido(id, status) {
@@ -444,19 +496,23 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     status(id) { const e = ler(id); return e?.status || null; },
     /** esquece o estado guardado em memória (projeto ou cortes excluídos); não mexe em edição rodando/na fila */
     esquecer(id) { if (rodando?.id === id || fila.includes(id)) return false; trabalhos.delete(id); return true; },
-    iniciar(id, ajuste = '', modeloPedido = '', esforcoPedido = '') {
+    iniciar(id, ajuste = '', modeloPedido = '', esforcoPedido = '', contaPedido = undefined) {
       // vale o que o usuário escolheu na hora do pedido (vazio = a escolha guardada da tela)
-      const { modelo, esforco } = resolver(modeloPedido, esforcoPedido);
+      const { contaId, provedor, modelo, esforco } = resolver(modeloPedido, esforcoPedido, contaPedido);
       if (!fs.existsSync(path.join(pasta(id), 'pedido.json')) && !fs.existsSync(path.join(pasta(id), 'edicao.json'))) throw new Error('Essa pasta não tem pedido.json.');
       const atual = ler(id);
       if (atual && (atual.status === 'editando' || atual.status === 'na-fila')) throw new Error('Esse vídeo já está sendo editado.');
-      if (!claudeInstalado()) throw new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat".');
+      if (!claudeInstalado()) throw new Error('Não encontrei o Claude Code nem o CLI do Antigravity (agy) neste computador.');
       const historico = atual?.historico || [];
       if (atual?.fim) historico.push({ inicio: atual.inicio, fim: atual.fim, status: atual.status, ajuste: atual.ajuste || null });
-      const e = { status: 'na-fila', pedidoEm: Date.now(), ajuste: String(ajuste || '').trim().slice(0, 2000) || null, modelo: modelo || null, esforco: esforco || null, etapas: [], historico: historico.slice(-20) };
+      const contaObj = contaId ? contasIA.buscar(contaId) : null;
+      const e = { status: 'na-fila', pedidoEm: Date.now(), ajuste: String(ajuste || '').trim().slice(0, 2000) || null, contaId: contaId || null, provedor, modelo: modelo || null, esforco: esforco || null, etapas: [], historico: historico.slice(-20) };
       trabalhos.set(id, e);
-      etapa(e, 'sistema', (e.ajuste ? `Ajuste pedido: ${e.ajuste}` : 'Edição pedida') + ` · modelo: ${MODELOS[modelo].split(' — ')[0]}`
-        + ` · esforço: ${ESFORCOS[esforco].split(' — ')[0]}`);
+      const nomeModelo = MODELOS[modelo] ? MODELOS[modelo].split(' — ')[0] : (modelo || 'Padrão da conta');
+      const nomeEsforco = ESFORCOS[esforco] ? ESFORCOS[esforco].split(' — ')[0] : (esforco || 'Padrão');
+      etapa(e, 'sistema', (e.ajuste ? `Ajuste pedido: ${e.ajuste}` : 'Edição pedida')
+        + ` · conta: ${contaObj ? contaObj.nome : 'Automático (fila)'}`
+        + ` · modelo: ${nomeModelo} · esforço: ${nomeEsforco}`);
       gravar(id);
       atualizarPedido(id, 'na-fila');
       fila.push(id);
@@ -468,7 +524,8 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
       if (e.status === 'na-fila') { fila.splice(fila.indexOf(id), 1); Object.assign(e, { status: 'erro', erro: 'Edição cancelada.', fim: Date.now() }); gravar(id); atualizarPedido(id, 'erro'); return true; }
       if (rodando?.id === id) {
         e.cancelado = true;
-        // mata o claude e tudo que ele abriu (ffmpeg, navegador...)
+        if (rodando.cancelarIA) { rodando.cancelarIA(); return true; }
+        // mata o processo do motor (whisper, ffmpeg...)
         if (!rodando.proc) return true; // entre uma etapa e outra: para antes da próxima
         if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(rodando.proc.pid), '/T', '/F'], { windowsHide: true });
         else rodando.proc.kill('SIGTERM');

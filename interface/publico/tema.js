@@ -85,6 +85,7 @@
     roteiro: 'texto ideia script', animado: 'do zero motion explicativo 3d', carrossel: 'instagram post slides imagens feed stories',
     thumb: 'thumbnail capa miniatura youtube imagem', marca: 'brand kit logo cores identidade vinheta abertura encerramento', youtube: 'canal metricas upload seo comentarios',
     atualizacao: 'atualizar versao nova update programa baixar',
+    ia: 'contas ia antigravity gemini claude fallback cota limite login oauth',
     midia: 'fotos videos imagens b-roll broll banco de imagens pexels pixabay stock livre direitos',
     cenasusuario: 'cenas criadas novas 3d animacao tipo de cena biblioteca',
   };

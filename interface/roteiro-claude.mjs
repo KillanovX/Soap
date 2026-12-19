@@ -1,12 +1,12 @@
 // =====================================================================================
-// VolktraEditor — GERADOR DE ROTEIROS (menu "Roteiro")
-// O usuário dá a ideia, o Claude Code dele devolve o texto do roteiro para copiar e colar.
-// O roteiro NÃO é guardado (só os PERFIS de roteiro, em roteiro-perfis.mjs): roda numa pasta temporária, sem ferramentas (--tools ""), sem salvar a sessão
-// (--no-session-persistence) e o texto só volta para a tela.
+// VolktraEditor (Soap) — GERADOR DE ROTEIROS e PERGUNTAS DE TEXTO (Roteiro + YouTube)
+// Usa o orquestrador multi-conta (ia-executor.mjs): Claude Code (--tools "") ou Antigravity (ACP
+// com tools bloqueadas), com fallback automático entre contas da fila se atingir limite.
+// O roteiro NÃO é guardado (só os PERFIS de roteiro, em roteiro-perfis.mjs).
 // =====================================================================================
 import os from 'node:os';
-import { spawn, spawnSync } from 'node:child_process';
-import { argsModelo } from './claude-escolha.mjs';
+import { contasIA, resolver } from './claude-escolha.mjs';
+import { executarComFallback } from './ia-executor.mjs';
 import { lerPerfil, blocoDoPerfil } from './roteiro-perfis.mjs';
 import { lerJsonKit } from '../motor/premium.mjs';
 
@@ -71,71 +71,59 @@ function montarPrompt(d, perfil = null) {
   ].join('\n').replace(/\n{3,}/g, '\n\n');
 }
 
-const ocupados = new Map(); // um pedido por vez em cada tipo (roteiro, ideias, seo...)
+const ocupados = new Set(); // um pedido por vez em cada tipo (roteiro, ideias, seo...)
 
-// Pergunta qualquer coisa ao Claude Code do usuário, SEM ferramentas e sem salvar sessão (pasta temporária).
-// Usado pelo gerador de roteiro e pela área YouTube (ideias parecidas, títulos, respostas).
-// opções: { modelo, chave (trava: um por vez), aoCancelar(matar), aoEvento(ev), etapas: { pensando, escrevendo } }
-export function perguntarClaude(prompt, { modelo: m = '', chave = 'roteiro', aoCancelar, aoEvento = () => {}, etapas = {} } = {}) {
-  if (ocupados.has(chave)) return Promise.reject(new Error('O Claude ainda está respondendo o pedido anterior. Espere terminar.'));
-  return new Promise((ok, falha) => {
-    // modelo do pedido (vazio = a escolha guardada da tela) + o esforço escolhido
-    const args = ['-p', '--output-format', 'stream-json', '--verbose', '--include-partial-messages',
-      '--tools', '""', '--no-session-persistence', ...argsModelo(m || '')];
-    // pasta temporária: não carrega o CLAUDE.md do projeto nem grava nada nele
-    const proc = spawn('claude', args, { cwd: os.tmpdir(), shell: true, windowsHide: true, env: { ...process.env } });
-    ocupados.set(chave, proc);
-    const solta = () => { if (ocupados.get(chave) === proc) ocupados.delete(chave); };
-    aoEvento({ tipo: 'etapa', txt: 'Chamando o Claude...' });
-    let resto = '', escrito = '', final = '', erro = '', acabou = false, pensando = false, escrevendo = false, falhou = false;
-    const matar = () => { if (acabou) return; if (process.platform === 'win32') spawnSync('taskkill', ['/pid', String(proc.pid), '/T', '/F'], { windowsHide: true }); else proc.kill('SIGTERM'); };
-    const limite = setTimeout(() => { matar(); falha(new Error('O Claude demorou demais para responder. Tente de novo.')); }, 5 * 60_000);
-    aoCancelar?.(matar);
-    proc.stdout.on('data', (b) => {
-      resto += b.toString('utf8');
-      const linhas = resto.split('\n'); resto = linhas.pop();
-      for (const l of linhas) {
-        let j; try { j = JSON.parse(l); } catch { continue; }
-        if (j.type === 'system' && j.subtype === 'init') aoEvento({ tipo: 'etapa', txt: `Claude conectado${j.model ? ` (${j.model})` : ''}` });
-        if (j.type === 'stream_event') {
-          const ev = j.event || {};
-          if (ev.type === 'content_block_start' && ev.content_block?.type === 'thinking' && !pensando) { pensando = true; aoEvento({ tipo: 'etapa', txt: etapas.pensando || 'Pensando...' }); }
-          if (ev.type === 'content_block_delta' && ev.delta?.type === 'text_delta') {
-            if (!escrevendo) { escrevendo = true; aoEvento({ tipo: 'etapa', txt: etapas.escrevendo || 'Escrevendo...' }); }
-            escrito += ev.delta.text; aoEvento({ tipo: 'texto', delta: ev.delta.text });
-          }
-        }
-        // sem pedaços (versão antiga do Claude Code): a mensagem inteira chega de uma vez
-        if (j.type === 'assistant' && !escrevendo) for (const c of j.message?.content || []) {
-          if (c.type === 'text' && c.text) { escrevendo = true; escrito += c.text; aoEvento({ tipo: 'texto', delta: c.text }); }
-        }
-        if (j.type === 'result') { final = j.result || ''; falhou = !!j.is_error; }
+// Pergunta texto puro para a IA escolhida (Claude ou Antigravity ACP), com fallback automático entre contas.
+// Mantém o nome `perguntarClaude` para compatibilidade com a área YouTube e servidor.mjs.
+export function perguntarClaude(prompt, { modelo: m = '', esforco: e = '', contaId, chave = 'roteiro', aoCancelar, aoEvento = () => {}, etapas = {} } = {}) {
+  if (ocupados.has(chave)) return Promise.reject(new Error('A IA ainda está respondendo o pedido anterior. Espere terminar.'));
+  ocupados.add(chave);
+  const esc = resolver(m || '', e || '', contaId);
+
+  return executarComFallback(contasIA, prompt, {
+    cwd: os.tmpdir(),
+    modo: 'texto',
+    contaId: esc.contaId,
+    modelo: esc.modelo,
+    esforco: esc.esforco,
+    timeoutMs: 5 * 60_000,
+    aoCancelar,
+    aoEvento: (ev) => {
+      if (ev.tipo === 'etapa') aoEvento({ tipo: 'etapa', txt: ev.txt });
+      else if (ev.tipo === 'init') {
+        const provNome = ev.conta?.provedor === 'antigravity' ? 'Antigravity' : 'Claude';
+        aoEvento({ tipo: 'etapa', txt: `${provNome} conectado${ev.model ? ` (${ev.model})` : ''}` });
+      } else if (ev.tipo === 'pensando') {
+        aoEvento({ tipo: 'etapa', txt: etapas.pensando || 'Pensando...' });
+      } else if (ev.tipo === 'escrevendo') {
+        aoEvento({ tipo: 'etapa', txt: etapas.escrevendo || 'Escrevendo...' });
+      } else if (ev.tipo === 'texto') {
+        aoEvento({ tipo: 'texto', delta: ev.delta });
+      } else if (ev.tipo === 'troca-conta') {
+        aoEvento({ tipo: 'etapa', txt: `Limite em "${ev.de?.nome}". Retomando em "${ev.para?.nome}"...` });
       }
-    });
-    proc.stderr.on('data', (b) => { erro += b.toString('utf8'); });
-    proc.on('error', (e) => { acabou = true; solta(); clearTimeout(limite); falha(e); });
-    proc.on('close', (codigo) => {
-      acabou = true; solta(); clearTimeout(limite);
-      const texto = (final || escrito).trim();
-      if (codigo === 0 && !falhou && texto) return ok(texto);
-      const t = erro + texto;
-      if (/not logged in|\/login|authentication|invalid api key|oauth/i.test(t)) return falha(new Error('O Claude Code não está conectado à sua conta. Abra um terminal, digite  claude  e entre com a sua conta.'));
-      if (/usage limit|rate limit|limit reached|quota|overloaded/i.test(t)) return falha(new Error('O limite de uso da sua conta Claude acabou por agora (ou o serviço está ocupado). Espere um pouco.'));
-      if (/not recognized|não é reconhecido|ENOENT/i.test(t)) return falha(new Error('Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat".'));
-      falha(new Error(t.trim().slice(0, 400) || `O Claude parou sem responder (código ${codigo}).`));
-    });
-    proc.stdin.end(prompt);
+    },
+  }).then((res) => {
+    if (!res.texto) throw new Error('A IA terminou sem devolver texto. Tente de novo.');
+    return res.texto;
+  }).finally(() => {
+    ocupados.delete(chave);
   });
 }
 
-// d = { ideia, tipo, tom, duracao, publico, chamada, modelo, perfil (id do perfil de roteiro, opcional) }  → Promise<texto>
-// aoEvento(ev) recebe o andamento ao vivo (para a janela da tela):
-//   { tipo: 'etapa', txt }  ·  { tipo: 'texto', delta }  (pedaço do roteiro sendo escrito)
+// d = { ideia, tipo, tom, duracao, publico, chamada, modelo, esforco?, contaId?, perfil? } -> Promise<texto>
 export function gerarRoteiro(d, aoCancelar, aoEvento = () => {}) {
   if (!String(d.ideia || '').trim()) return Promise.reject(new Error('Escreva a ideia do vídeo.'));
   if (ocupados.has('roteiro')) return Promise.reject(new Error('Já estou escrevendo um roteiro. Espere terminar.'));
   const perfil = d.perfil ? lerPerfil(d.perfil) : null;
   if (d.perfil && !perfil) return Promise.reject(new Error('Esse perfil de roteiro não existe mais. Escolha outro.'));
-  return perguntarClaude(montarPrompt(d, perfil), { modelo: d.modelo, chave: 'roteiro', aoCancelar, aoEvento,
-    etapas: { pensando: 'Pensando no gancho e na estrutura...', escrevendo: 'Escrevendo o roteiro...' } });
+  return perguntarClaude(montarPrompt(d, perfil), {
+    modelo: d.modelo,
+    esforco: d.esforco,
+    contaId: d.contaId,
+    chave: 'roteiro',
+    aoCancelar,
+    aoEvento,
+    etapas: { pensando: 'Pensando no gancho e na estrutura...', escrevendo: 'Escrevendo o roteiro...' },
+  });
 }

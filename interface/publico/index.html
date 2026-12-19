@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="/ferramentas.css">
 <link rel="stylesheet" href="/editor.css">
 <link rel="stylesheet" href="/midia.css">
+<link rel="stylesheet" href="/ia-contas.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -601,6 +602,10 @@
   </button>
 
   <div class="menu-titulo">Programa</div>
+  <button class="menu-item" data-tela="ia">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9a6 6 0 0 0-6-6z"/><path d="M9 15v3a3 3 0 0 0 6 0v-3"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/></svg>
+    Contas de IA
+  </button>
   <button class="menu-item" data-tela="atualizacao">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v5l3 2"/></svg>
     Atualizações
@@ -608,10 +613,13 @@
 
   </nav>
   <div class="lateral-modelo">
-    <div class="menu-titulo" style="padding:0 0 6px">Modelo do Claude</div>
-    <select class="campo sel-modelo" title="Qual modelo do Claude faz tudo que você pede no programa"></select>
-    <div class="menu-titulo" style="padding:10px 0 6px">Esforço do Claude</div>
-    <select class="campo sel-esforco" title="Quanto o Claude pensa antes de fazer: mais esforço = mais caprichado, mais demorado e gasta mais"></select>
+    <div class="menu-titulo" style="padding:0 0 6px">Conta de IA</div>
+    <select class="campo sel-conta-ia" title="Escolha a fila automática de fallback ou uma conta específica"></select>
+    <div class="menu-titulo" style="padding:10px 0 6px">Modelo</div>
+    <select class="campo sel-modelo" title="Qual modelo executa as tarefas no programa"></select>
+    <div class="menu-titulo" style="padding:10px 0 6px">Esforço</div>
+    <select class="campo sel-esforco" title="Quanto a IA pensa antes de responder"></select>
+    <button type="button" class="lateral-ia-link" onclick="irPara('ia')">Gerenciar contas e fallback</button>
   </div>
   <div class="lateral-rodape"><span class="ponto"></span> Motor local ligado · 9:16 e 16:9</div>
 </aside>
@@ -2500,6 +2508,86 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     </div>
     <div class="grade" id="grade"></div>
   </section>
+  <!-- ================= CONTAS DE IA E FALLBACK ================= -->
+  <section class="tela" id="tela-ia">
+    <div class="ia-wrap">
+      <div class="ia-topo">
+        <div>
+          <h1>Contas de <em>IA</em></h1>
+          <p class="sub">Conecte várias contas Antigravity (perfis isolados) e Claude Code. Ordene a lista para definir a prioridade do fallback automático.</p>
+        </div>
+        <div class="ia-topo-acoes">
+          <button type="button" class="botao fantasma" id="ia-atualizar">Atualizar status e cotas</button>
+          <button type="button" class="botao fantasma" id="ia-add-cl">+ Conta Claude</button>
+          <button type="button" class="botao" id="ia-add-ag">+ Conta Antigravity</button>
+        </div>
+      </div>
+
+      <div class="ia-status-barra">
+        <div class="ia-stat">
+          <div class="ia-stat-info">
+            <div class="ia-stat-rot">Antigravity CLI (agy)</div>
+            <div class="ia-stat-val" id="ia-stat-ag">Verificando...</div>
+          </div>
+        </div>
+        <div class="ia-stat">
+          <div class="ia-stat-info">
+            <div class="ia-stat-rot">Claude Code CLI</div>
+            <div class="ia-stat-val" id="ia-stat-cl">Verificando...</div>
+          </div>
+        </div>
+        <div class="ia-stat">
+          <div class="ia-stat-info">
+            <div class="ia-stat-rot">Contas ativas na fila</div>
+            <div class="ia-stat-val" id="ia-stat-ativas">-</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ia-switch-linha">
+        <label>
+          <input type="checkbox" id="ia-fallback" checked>
+          <span>
+            Fallback automático entre contas
+            <small>Quando uma conta atingir limite ou cota, retoma automaticamente na próxima conta ativa da lista abaixo.</small>
+          </span>
+        </label>
+      </div>
+
+      <div class="ia-msg" id="ia-msg"></div>
+      <div class="ia-lista" id="ia-lista"></div>
+    </div>
+
+    <div class="ia-modal-bg escondido" id="ia-modal-bg">
+      <div class="ia-modal">
+        <h3 id="ia-m-titulo">Nova conta</h3>
+        <p id="ia-m-desc"></p>
+        <div id="ia-m-form" style="display:flex;flex-direction:column;gap:10px">
+          <input class="campo" id="ia-m-nome" maxlength="60" placeholder="Ex.: Antigravity Conta 2 (Trabalho)">
+          <div style="display:flex;justify-content:flex-end;gap:8px">
+            <button type="button" class="botao" id="ia-m-criar">Criar e conectar</button>
+          </div>
+        </div>
+        <div id="ia-m-login" class="escondido" style="display:flex;flex-direction:column;gap:10px">
+          <div id="ia-m-modo-wrap" style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" class="botao" id="ia-m-btn-nav">Entrar pelo navegador</button>
+            <button type="button" class="botao fantasma" id="ia-m-btn-cod">Colar código</button>
+          </div>
+          <div class="ia-login-box">
+            <div id="ia-m-estado">Pronto para iniciar o login.</div>
+            <a id="ia-m-url" class="ia-login-url escondido" href="#" target="_blank" rel="noopener">Abrir link de login Google</a>
+          </div>
+          <div id="ia-m-codigo-wrap" class="escondido" style="display:flex;gap:8px">
+            <input class="campo" id="ia-m-codigo" placeholder="Cole o código de autorização">
+            <button type="button" class="botao" id="ia-m-enviar-cod">Enviar</button>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:flex-end">
+          <button type="button" class="botao fantasma" id="ia-m-fechar">Fechar</button>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- acompanhar a edição feita pelo Claude ("Editar agora") -->
@@ -2930,6 +3018,7 @@ function irPara(tela) {
   if (tela === 'estilos') { reiniciarEntrada($('#eb-grade')); EB.carregar(); }
   if (tela === 'animado' && typeof AN !== 'undefined') AN.atualizarEstilos?.();
   if (tela === 'youtube') YT.abrir();
+  if (tela === 'ia' && typeof IA !== 'undefined') IA.abrir();
   if (tela === 'midia' && typeof BM !== 'undefined') BM.abrir();
   if (tela === 'cenasusuario' && typeof CU !== 'undefined') CU.abrir(); else if (typeof CU !== 'undefined') CU.parar();
   // telas de interface\publico\ferramentas.js
@@ -5006,63 +5095,130 @@ let INFO_CLAUDE = null;
 async function avisoClaude(el) {
   try { INFO_CLAUDE = INFO_CLAUDE || await (await fetch('/api/claude')).json(); } catch { INFO_CLAUDE = { instalado: false }; }
   el.style.display = INFO_CLAUDE.instalado ? 'none' : '';
-  el.textContent = INFO_CLAUDE.instalado ? '' : '⚠ Não encontrei o Claude Code neste computador. Rode o "Instalar VolktraEditor.bat" e entre com a sua conta Claude.';
+  el.textContent = INFO_CLAUDE.instalado ? '' : 'Não encontrei o Claude Code nem o CLI do Antigravity (agy) neste computador.';
 }
-// modelo e esforço do Claude: a mesma escolha em todos os seletores (.sel-modelo / .sel-esforco), lembrada neste navegador
-// e mandada ao servidor (/api/claude/escolha), que usa os dois em TUDO que pede ao Claude (inclusive o que roda sozinho)
-let MODELO = '', ESFORCO = '';
-try { MODELO = localStorage.getItem('volktra-modelo') || ''; ESFORCO = localStorage.getItem('volktra-esforco') || ''; } catch {}
-const avisarEscolhaClaude = () => fetch('/api/claude/escolha', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-  body: JSON.stringify({ modelo: MODELO, esforco: ESFORCO }) }).catch(() => {});
-async function montarModelos() {
+// conta, modelo e esforço de IA: a mesma escolha em todos os seletores (.sel-conta-ia / .sel-modelo / .sel-esforco),
+// lembrada neste navegador e enviada ao servidor (/api/claude/escolha), que usa em TUDO que pede às IAs
+let CONTA_IA = '', MODELO = '', ESFORCO = '';
+try {
+  CONTA_IA = localStorage.getItem('volktra-conta-ia') || '';
+  MODELO = localStorage.getItem('volktra-modelo') || '';
+  ESFORCO = localStorage.getItem('volktra-esforco') || '';
+} catch {}
+const avisarEscolhaClaude = () => fetch('/api/claude/escolha', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ contaId: CONTA_IA, modelo: MODELO, esforco: ESFORCO }),
+}).catch(() => {});
+
+function provedorDaContaSelecionada(info) {
+  const contas = info?.contas || [];
+  if (CONTA_IA) {
+    const c = contas.find(x => x.id === CONTA_IA);
+    if (c) return c.provedor;
+  }
+  const primeiraAtiva = contas.find(x => x.ativa) || contas[0];
+  return primeiraAtiva?.provedor || info?.provedorAtivo || 'claude';
+}
+
+async function montarModelos(infoExterna = null) {
   let lista = { '': 'Padrão da conta', fable: 'Fable', opus: 'Opus — mais caprichado', sonnet: 'Sonnet — equilíbrio', haiku: 'Haiku — mais rápido, gasta menos' };
   let esforcos = { '': 'Padrão do modelo', low: 'Baixo — mais rápido, gasta menos', medium: 'Médio', high: 'Alto', xhigh: 'Muito alto', max: 'Máximo — pensa mais, demora e gasta mais' };
   try {
-    INFO_CLAUDE = INFO_CLAUDE || await (await fetch('/api/claude')).json();
-    if (INFO_CLAUDE.modelos) lista = INFO_CLAUDE.modelos;
-    if (INFO_CLAUDE.esforcos) esforcos = INFO_CLAUDE.esforcos;
+    if (infoExterna) INFO_CLAUDE = infoExterna;
+    else INFO_CLAUDE = INFO_CLAUDE || await (await fetch('/api/claude')).json();
     // neste programa ainda não escolheu nada: vale o que o servidor guardou
     let salvo = null; try { salvo = localStorage.getItem('volktra-esforco'); } catch {}
-    if (salvo === null && INFO_CLAUDE.escolha) { MODELO = INFO_CLAUDE.escolha.modelo || MODELO; ESFORCO = INFO_CLAUDE.escolha.esforco || ''; }
+    if (salvo === null && INFO_CLAUDE.escolha) {
+      CONTA_IA = INFO_CLAUDE.escolha.contaId || '';
+      MODELO = INFO_CLAUDE.escolha.modelo || MODELO;
+      ESFORCO = INFO_CLAUDE.escolha.esforco || '';
+    }
+    const contas = INFO_CLAUDE.contas || [];
+    if (CONTA_IA && !contas.some(c => c.id === CONTA_IA)) CONTA_IA = '';
+    const prov = provedorDaContaSelecionada(INFO_CLAUDE);
+    if (INFO_CLAUDE.modelos && typeof INFO_CLAUDE.modelos === 'object' && INFO_CLAUDE.modelos[prov]) {
+      lista = INFO_CLAUDE.modelos[prov];
+    } else if (INFO_CLAUDE.modelos) {
+      lista = INFO_CLAUDE.modelos;
+    }
+    if (INFO_CLAUDE.esforcos && typeof INFO_CLAUDE.esforcos === 'object' && INFO_CLAUDE.esforcos[prov]) {
+      esforcos = INFO_CLAUDE.esforcos[prov];
+    } else if (INFO_CLAUDE.esforcos) {
+      esforcos = INFO_CLAUDE.esforcos;
+    }
   } catch {}
   if (!(MODELO in lista)) MODELO = '';
   if (!(ESFORCO in esforcos)) ESFORCO = '';
-  const semEsforco = INFO_CLAUDE && INFO_CLAUDE.instalado && INFO_CLAUDE.esforcoSuportado === false;
+  const provAtual = provedorDaContaSelecionada(INFO_CLAUDE);
+  const semEsforco = provAtual === 'claude' && INFO_CLAUDE?.binarios?.claude?.instalado && INFO_CLAUDE.esforcoSuportado === false;
+
   // cada seletor de modelo ganha o de esforço do lado (o do menu lateral já está no HTML)
   $$('.sel-modelo').forEach(s => {
     if (s.closest('.lateral-modelo') || s.nextElementSibling?.classList.contains('sel-esforco')) return;
     const e = document.createElement('select');
     e.className = s.className.replace('sel-modelo', 'sel-esforco');
-    e.title = 'Esforço do Claude: mais esforço = mais caprichado, mais demorado e gasta mais';
+    e.title = 'Esforço da IA: mais esforço = mais caprichado, mais demorado e gasta mais';
     s.after(document.createTextNode(' Esforço: '), e);
   });
   const opcoes = (o) => Object.entries(o).map(([v, nome]) => `<option value="${esc(v)}">${esc(nome)}</option>`).join('');
-  const guardar = () => {
-    try { localStorage.setItem('volktra-modelo', MODELO); localStorage.setItem('volktra-esforco', ESFORCO); } catch {}
+  const opcoesContas = () => {
+    const contas = INFO_CLAUDE?.contas || [];
+    const base = ['<option value="">Automático (fila de fallback)</option>'];
+    for (const c of contas) {
+      const provTag = c.provedor === 'antigravity' ? 'Antigravity' : 'Claude';
+      base.push(`<option value="${esc(c.id)}">${esc(c.nome)} (${provTag})</option>`);
+    }
+    return base.join('');
+  };
+  const atualizarListasPorConta = () => {
+    const prov = provedorDaContaSelecionada(INFO_CLAUDE);
+    const novaLista = (INFO_CLAUDE?.modelos && typeof INFO_CLAUDE.modelos === 'object' && INFO_CLAUDE.modelos[prov]) ? INFO_CLAUDE.modelos[prov] : lista;
+    const novosEsf = (INFO_CLAUDE?.esforcos && typeof INFO_CLAUDE.esforcos === 'object' && INFO_CLAUDE.esforcos[prov]) ? INFO_CLAUDE.esforcos[prov] : esforcos;
+    lista = novaLista;
+    esforcos = novosEsf;
+    if (!(MODELO in lista)) MODELO = '';
+    if (!(ESFORCO in esforcos)) ESFORCO = '';
+    $$('.sel-modelo').forEach(o => { o.innerHTML = opcoes(lista); o.value = MODELO; });
+    $$('.sel-esforco').forEach(o => { o.innerHTML = opcoes(esforcos); o.value = ESFORCO; });
+  };
+  const guardar = (trocouConta = false) => {
+    try {
+      localStorage.setItem('volktra-conta-ia', CONTA_IA);
+      localStorage.setItem('volktra-modelo', MODELO);
+      localStorage.setItem('volktra-esforco', ESFORCO);
+    } catch {}
+    if (trocouConta) atualizarListasPorConta();
+    $$('.sel-conta-ia').forEach(o => { o.value = CONTA_IA; });
     $$('.sel-modelo').forEach(o => { o.value = MODELO; });
     $$('.sel-esforco').forEach(o => { o.value = ESFORCO; });
     avisarEscolhaClaude();
   };
+  $$('.sel-conta-ia').forEach(s => {
+    s.innerHTML = opcoesContas();
+    s.value = CONTA_IA;
+    s.onchange = () => { CONTA_IA = s.value; guardar(true); };
+  });
   $$('.sel-modelo').forEach(s => {
     s.innerHTML = opcoes(lista);
     s.value = MODELO;
-    s.onchange = () => { MODELO = s.value; guardar(); };
+    s.onchange = () => { MODELO = s.value; guardar(false); };
   });
   $$('.sel-esforco').forEach(s => {
     s.innerHTML = opcoes(esforcos);
     s.value = ESFORCO;
     s.disabled = semEsforco;
-    if (semEsforco) s.title = 'O seu Claude Code é antigo e não escolhe esforço. Rode "claude update" (ou o Instalar VolktraEditor.bat) para liberar.';
-    s.onchange = () => { ESFORCO = s.value; guardar(); };
+    if (semEsforco) s.title = 'O seu Claude Code é antigo e não escolhe esforço. Rode "claude update" para liberar.';
+    s.onchange = () => { ESFORCO = s.value; guardar(false); };
   });
-  avisarEscolhaClaude(); // o servidor fica com a escolha deste programa (rodadas automáticas da live também usam)
+  avisarEscolhaClaude();
 }
 montarModelos();
 // tipo: 'video' (Editar agora / ajustar / conferir) ou 'estilo' (Importar biblioteca: criar estilo novo)
-// vídeo que já está pronto + sem ajuste = o Claude só confere se está ok (não refaz)
+// vídeo que já está pronto + sem ajuste = a IA só confere se está ok (não refaz)
 async function editarAgora(id, _titulo, ajuste = '', tipo = 'video') {
   const url = tipo === 'estilo' ? `/api/estilos/${id}/criar` : `/api/projetos/${id}/editar`;
-  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajuste, modelo: MODELO }) });
+  const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ajuste, modelo: MODELO, esforco: ESFORCO, contaId: CONTA_IA }) });
   const d = await r.json();
   if (!r.ok) { alert(d.erro || 'Não consegui começar.'); return; }
   abrirEdicao(id, tipo);
@@ -5194,6 +5350,7 @@ fetch('/api/info').then(r => r.json()).then(d => {
 <script src="/cenas.js"></script>
 <script src="/midia.js"></script>
 <script src="/cenas-usuario.js"></script>
+<script src="/ia-contas.js"></script>
 <script src="/tema.js"></script>
 </body>
 </html>

@@ -73,6 +73,13 @@
   sempre a versão mais nova); `ESFORCOS`: '' (padrão do modelo), low, medium, high, xhigh, max. O `--effort` só vai se o
   `claude --help` do cliente mostrar a opção (Claude Code antigo daria erro); sem ela o seletor fica desligado com a dica de atualizar.
   A edição grava `modelo`/`esforco` no claude.json (vale o escolhido na hora do pedido, mesmo esperando na fila).
+  **Multi-conta e Antigravity (ACP)** (`interface\ia-contas.mjs`, `interface\antigravity-acp.mjs`, `interface\ia-executor.mjs`):
+  além do Claude Code, o app suporta o CLI oficial do Antigravity (`agy acp --include-default-customizations=false`, JSON-RPC 2.0
+  em Node puro). Cada conta extra fica isolada fora do repositório em `%APPDATA%\VolktraEditor\contas\<provedor>\<id>\`
+  (`USERPROFILE`/`HOME`/`GEMINI_HOME` para Antigravity; `CLAUDE_CONFIG_DIR` para Claude), preservando `APPDATA`/`LOCALAPPDATA`/`TEMP`/`PLAYWRIGHT_BROWSERS_PATH`.
+  A fila ordenável de fallback fica em `projetos\ia-contas.json` (sem tokens) e é gerenciada na tela **Contas de IA** (`#tela-ia`,
+  `interface\publico\ia-contas.js`, rotas `/api/ia/contas*`). Em erro de cota/limite/auth, o `ia-executor.mjs` marca cooldown
+  na conta e retoma na próxima ativa (texto puro reenvia limpo; modo agente continua do disco com resumo das etapas já feitas).
   O servidor recusa estilo/transição que não conhece (servidor aberto antes de o estilo existir) em vez de trocar pelo padrão.
   **Quando rodar por esse botão não há ninguém para responder:** nunca perguntar; decidir, anotar e listar as dúvidas
   na última mensagem (é ela que aparece para o usuário). Escrever em português, inclusive as descrições dos comandos.
