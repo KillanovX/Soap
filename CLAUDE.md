@@ -82,8 +82,7 @@ Todo conteúdo gerado é **mobile-first, vertical, proporção 9:16**.
 - **Whisper local** via **`@huggingface/transformers` 3.8.1** (modelos `Xenova/whisper-base` e
   `Xenova/whisper-small`): legenda palavra a palavra.
 - **Claude (Claude Code)** faz o resto: escreve cenas, modelos, scripts e confere as folhas de teste.
-- **Proibido usar IA paga externa (APIs)**: nada de gerar voz, imagem ou vídeo por IA.
-  **A voz é gravada pelo próprio usuário.**
+- **Narração por IA (opcional, menu Áudio > Gerar narração):** suporta **Google AI Studio (`gemini-3.8-flash-tts` / `flash-lite-tts`)** e **Google Cloud TTS (`Chirp 3: HD`)** usando chaves do próprio usuário salvas no cofre DPAPI em **Configurações** (ver `.claude\docs\narracao-ia.md`). Gravação própria continua 100% suportada.
 
 ### Áudio
 - Efeitos sonoros e música **gerados por código em Node** (efeitos no **`motor\efeitos.mjs`**; música no **`motor\musica.mjs`**)
@@ -240,6 +239,7 @@ Os detalhes de cada área ficam fora deste arquivo (para ele não pesar em todo 
 | Carrossel / post | `.claude\skills\carrossel\referencia.md` |
 | Kit Premium (só quando a pasta `premium\` existe): legenda gigante/emoji/colorida/tremer, elementos por cima, filtros de cor, modelos por área, ganchos, músicas e sons novos | `premium\docs\kit.md` |
 | Aprimorar voz | `.claude\docs\voz.md` |
+| Narração por IA, Chaves API, Roteiros Salvos e Mixagem 3 pistas | `.claude\docs\narracao-ia.md` |
 | Fontes, sons e músicas, temas da legenda | `.claude\docs\bibliotecas.md` |
 | Minha marca (Brand Kit) | `.claude\docs\marca.md` |
 | Editor de linha do tempo (🎬 Editor) e Editor de cenas do vídeo animado | `.claude\docs\editor-tela.md` |

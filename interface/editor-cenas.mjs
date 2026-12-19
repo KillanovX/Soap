@@ -15,9 +15,75 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { mixarTresPistas, reconstruirEfeitosWav, duracaoMidia } from '../motor/mixar.mjs';
+import { EFEITOS } from '../motor/efeitos.mjs';
+import { lerBiblioteca } from '../motor/sons.mjs';
 
 const lerJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8').replace(/^﻿/, '')); } catch { return null; } };
 const ARQ_RASCUNHO = 'trabalho/edicao-editor.json';
+
+function lerPicosWav(arquivo, barras = 280) {
+  if (!arquivo || !fs.existsSync(arquivo)) return [];
+  try {
+    const buf = fs.readFileSync(arquivo);
+    const ch = buf.readUInt16LE(22) || 1;
+    const bps = buf.readUInt16LE(34) || 16;
+    if (bps !== 16) return [];
+    let off = 12, dataOff = 0, dataSize = 0;
+    while (off < buf.length - 8) {
+      const id = buf.toString('ascii', off, off + 4);
+      const sz = buf.readUInt32LE(off + 4);
+      if (id === 'data') { dataOff = off + 8; dataSize = sz; break; }
+      off += 8 + sz;
+    }
+    if (!dataOff || !dataSize) return [];
+    const frames = Math.floor(dataSize / (2 * ch));
+    const passo = Math.max(1, Math.floor(frames / barras));
+    const picos = [];
+    for (let b = 0; b < barras; b++) {
+      const ini = b * passo;
+      const fim = Math.min(frames, ini + passo);
+      let mx = 0;
+      const salto = Math.max(1, Math.floor((fim - ini) / 64));
+      for (let i = ini; i < fim; i += salto) {
+        const idx = dataOff + i * 2 * ch;
+        if (idx + 2 > buf.length) break;
+        const v = Math.abs(buf.readInt16LE(idx));
+        if (v > mx) mx = v;
+      }
+      picos.push(Math.round((mx / 32768) * 100));
+    }
+    return picos;
+  } catch {
+    return [];
+  }
+}
+
+function normalizarAudioEditor(cfg, stems, dur) {
+  const d = Math.max(1, Number(dur) || 1);
+  const ae = cfg.audioEditor && typeof cfg.audioEditor === 'object' ? cfg.audioEditor : {};
+  const musVol = Number.isFinite(Number(ae.musica?.volume)) ? Number(ae.musica.volume) : Number(cfg.musicaVolume?.normal ?? (stems.narracao ? 0.30 : 0.40));
+  const narrVol = Number.isFinite(Number(ae.narracao?.volume)) ? Number(ae.narracao.volume) : 1.0;
+  const sfxVol = Number.isFinite(Number(ae.efeitos?.volume)) ? Number(ae.efeitos.volume) : (stems.narracao ? 0.55 : 1.0);
+  const clipPadrao = (id, durClip, fadeOut = 0.05) => [{ id, inicio: 0, origemDe: 0, origemAte: +durClip.toFixed(2), volume: 1, fadeIn: 0.05, fadeOut }];
+  return {
+    musica: {
+      volume: musVol,
+      mudo: Boolean(ae.musica?.mudo),
+      ducking: ae.musica?.ducking !== undefined ? Boolean(ae.musica.ducking) : Boolean(stems.narracao),
+      clips: Array.isArray(ae.musica?.clips) ? ae.musica.clips : (stems.musica ? clipPadrao('m1', Math.min(d, stems.durMusica || d), 1.5) : []),
+    },
+    narracao: {
+      volume: narrVol,
+      mudo: Boolean(ae.narracao?.mudo),
+      clips: Array.isArray(ae.narracao?.clips) ? ae.narracao.clips : (stems.narracao ? clipPadrao('n1', Math.min(d, stems.durNarracao || d), 0.05) : []),
+    },
+    efeitos: {
+      volume: sfxVol,
+      mudo: Boolean(ae.efeitos?.mudo),
+    },
+  };
+}
 
 export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, editorClaude, log = () => {} }) {
   const jobs = new Map();
@@ -46,7 +112,7 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
   }
   const erroDe = (saida) => saida.trim().split('\n').filter((l) => l.trim() && !/Warning|^\s*at /.test(l)).slice(-3).join(' ').slice(0, 400) || 'falhou';
 
-  /** cfg com as mudanças da tela (só cenas, carimbos e sons mudam aqui) */
+  /** cfg com as mudanças da tela (cenas, carimbos, sons e audioEditor) */
   function comMudancas(cfg, d) {
     const novo = { ...cfg };
     if (Array.isArray(d?.cenas)) {
@@ -59,7 +125,31 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     }
     if (Array.isArray(d?.carimbos)) novo.carimbos = d.carimbos;
     if (Array.isArray(d?.sons)) novo.sons = d.sons;
+    if (d?.audioEditor && typeof d.audioEditor === 'object') novo.audioEditor = d.audioEditor;
     return novo;
+  }
+  function resolverCaminhosStems(P, cfg) {
+    const trab = path.join(P, 'trabalho');
+    const mus = path.join(trab, 'musica.wav');
+    const sfx = path.join(trab, 'efeitos.wav');
+    const narrCand = [
+      path.join(trab, 'narracao.wav'),
+      cfg.narracao ? path.join(P, cfg.narracao) : null,
+      path.join(P, 'narracao.wav'),
+    ].find((f) => f && fs.existsSync(f)) || null;
+    return {
+      musica: fs.existsSync(mus) ? mus : null,
+      efeitos: fs.existsSync(sfx) ? sfx : null,
+      narracao: narrCand,
+    };
+  }
+  function soAudioMudou(antigo, novo) {
+    const limparCenas = (arr) => (arr || []).map(({ _id, ...r }) => r);
+    const visualIgual = JSON.stringify(limparCenas(antigo.cenas)) === JSON.stringify(limparCenas(novo.cenas))
+      && JSON.stringify(antigo.carimbos || []) === JSON.stringify(novo.carimbos || []);
+    const audioMudou = JSON.stringify(antigo.sons || []) !== JSON.stringify(novo.sons || [])
+      || JSON.stringify(antigo.audioEditor || null) !== JSON.stringify(novo.audioEditor || null);
+    return visualIgual && audioMudou;
   }
   function gravarRascunho(P, cfg, d) {
     const novo = comMudancas(cfg, d);
@@ -85,10 +175,27 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
       return { w: c?.w ?? w.w, t0: +((c?.t0 ?? w.t0) + narrIni).toFixed(3), t1: +((c?.t1 ?? w.t1 ?? w.t0 + 0.3) + narrIni).toFixed(3) };
     }).filter((w) => w.w) : [];
     const materiais = (() => { try { return fs.readdirSync(path.join(P, 'materiais')).filter((f) => /\.(png|jpe?g|webp|gif|svg|mp4|mov|webm|m4v)$/i.test(f)).map((f) => 'materiais/' + f); } catch { return []; } })();
+    const camStems = resolverCaminhosStems(P, cfg);
+    const ff = ffmpeg();
+    const durVideo = fs.existsSync(saida) ? duracaoMidia(ff, saida) : (est?.duracao || 0);
+    const stemsInfo = {
+      musica: Boolean(camStems.musica),
+      efeitos: Boolean(camStems.efeitos) || Array.isArray(cfg.sons),
+      narracao: Boolean(camStems.narracao),
+      durMusica: camStems.musica ? duracaoMidia(ff, camStems.musica) : 0,
+      durNarracao: camStems.narracao ? duracaoMidia(ff, camStems.narracao) : 0,
+      duracao: durVideo || est?.duracao || 0,
+    };
+    const audioEditor = normalizarAudioEditor(cfg, stemsInfo, stemsInfo.duracao);
+    const efeitosDisponiveis = [
+      ...Object.keys(EFEITOS),
+      ...lerBiblioteca().filter((s) => s.tipo === 'efeito').map((s) => s.id),
+    ];
     return {
       cenas: cfg.cenas, carimbos: cfg.carimbos || [], sons: cfg.sons || [], estilo: cfg.estilo || 'padrao', transicaoGeral: cfg.transicao || null,
-      horizontal: cfg.orientacao === 'horizontal', narracao: !!cfg.narracao, progresso: !!cfg.progresso,
+      horizontal: cfg.orientacao === 'horizontal', narracao: !!cfg.narracao || stemsInfo.narracao, progresso: !!cfg.progresso,
       estimativa: est, erroEstimativa: erroEst, palavras, materiais,
+      stems: stemsInfo, audioEditor, efeitosDisponiveis,
       video: fs.existsSync(saida) ? `/projetos/${id}/video_editado.mp4?v=${Math.round(fs.statSync(saida).mtimeMs)}` : null,
       job: estadoJob(id),
     };
@@ -159,10 +266,45 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     travar(id);
     const { P, cfg } = abrir(id);
     const novo = comMudancas(cfg, d);
+    const saida = path.join(P, 'video_editado.mp4');
+    const apenasAudio = soAudioMudou(cfg, novo) && fs.existsSync(saida);
     // guarda a versão de antes (dá para voltar à mão) e grava
     try { fs.mkdirSync(path.join(P, 'trabalho'), { recursive: true }); fs.writeFileSync(path.join(P, 'trabalho', 'edicao-antes-do-editor.json'), JSON.stringify(cfg, null, 1)); } catch { }
     fs.writeFileSync(path.join(P, 'edicao.json'), JSON.stringify(novo, null, 1));
     const j = novoJob(id, 'aplicar');
+    if (apenasAudio) {
+      j.etapa = 'Remixando 3 pistas de áudio (-14 LUFS)…';
+      (async () => {
+        try {
+          const trab = path.join(P, 'trabalho');
+          const ff = ffmpeg();
+          const backup = path.join(trab, 'video_sem_narracao.mp4');
+          const videoFonte = fs.existsSync(backup) ? backup : saida;
+          const dur = duracaoMidia(ff, videoFonte);
+          const cam = resolverCaminhosStems(P, novo);
+          const sfxWav = path.join(trab, 'efeitos.wav');
+          reconstruirEfeitosWav({ sons: novo.sons || [], duracao: dur, volumeEfeitos: novo.volumeEfeitos ?? 0.45, saidaWav: sfxWav });
+          const r = mixarTresPistas({
+            duracao: dur,
+            narracaoWav: cam.narracao,
+            musicaWav: cam.musica,
+            efeitosWav: sfxWav,
+            videoEntrada: videoFonte,
+            videoSaida: saida,
+            trabalhoDir: trab,
+            audioEditor: novo.audioEditor || null,
+            ffmpegBin: ff,
+          });
+          j.rodando = false; j.pronto = true;
+          j.etapa = `Pronto em ${Math.max(1, Math.round((Date.now() - j.inicio) / 1000))} s (áudio ${r.lufs.toFixed(1)} LUFS)`;
+          log(`Editor de cenas ${id}: remixagem rápida concluída (${r.lufs.toFixed(2)} LUFS)`);
+        } catch (e) {
+          j.rodando = false; j.erro = e.message || 'Falha na remixagem de áudio';
+          log(`Editor de cenas ${id}: remixagem falhou (${j.erro})`);
+        }
+      })();
+      return estadoJob(id);
+    }
     (async () => {
       const r = await rodar(P, [], (l) => andamento(j, l), (p) => (j.proc = p));
       j.proc = null; j.rodando = false;
@@ -184,12 +326,31 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
   }
 
   async function rotas(req, res, rota, url, { json, lerCorpo, slug }) {
-    const m = rota.match(/^\/api\/projetos\/([a-z0-9-]+)\/cenas(?:\/(estimar|quadro|previa|aplicar|job|cancelar|arquivo))?$/);
+    const mStem = rota.match(/^\/api\/projetos\/([a-z0-9-]+)\/cenas\/stems\/(musica|efeitos|narracao)$/);
+    if (mStem && req.method === 'GET') {
+      try {
+        const { P, cfg } = abrir(slug(mStem[1]));
+        const cam = resolverCaminhosStems(P, cfg);
+        const arq = cam[mStem[2]];
+        if (!arq || !fs.existsSync(arq)) { json(res, 404, { erro: `Faixa ${mStem[2]} não encontrada.` }); return true; }
+        await enviarArquivo(req, res, arq); return true;
+      } catch (e) { json(res, e.status || 400, { erro: e.message }); return true; }
+    }
+    const m = rota.match(/^\/api\/projetos\/([a-z0-9-]+)\/cenas(?:\/(estimar|quadro|previa|aplicar|job|cancelar|arquivo|audio-picos))?$/);
     if (!m) return false;
     const id = slug(m[1]);
     const corpo = async () => JSON.parse((await lerCorpo(req, 20_000_000)) || '{}');
     try {
       if (!m[2] && req.method === 'GET') { json(res, 200, await estado(id)); return true; }
+      if (m[2] === 'audio-picos' && req.method === 'GET') {
+        const { P, cfg } = abrir(id);
+        const cam = resolverCaminhosStems(P, cfg);
+        json(res, 200, {
+          musica: lerPicosWav(cam.musica, 280),
+          narracao: lerPicosWav(cam.narracao, 280),
+        });
+        return true;
+      }
       if (m[2] === 'estimar' && req.method === 'POST') {
         const { P, cfg } = abrir(id); gravarRascunho(P, cfg, await corpo());
         json(res, 200, await estimativa(P, ['--config', ARQ_RASCUNHO])); return true;

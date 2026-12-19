@@ -27,6 +27,9 @@ import { criarRevisao } from './revisao.mjs';
 import { criarRotasAnimado } from './animado-rotas.mjs';
 import { rotasMarcas, noPedido } from './marcas.mjs';
 import { rotasPerfis } from './roteiro-perfis.mjs';
+import { criarGerenciadorChaves } from './chaves-api.mjs';
+import { criarArmazemRoteiros } from './roteiros-salvos.mjs';
+import { criarGerenciadorNarracoes } from './narracoes.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
 import { criarEditorCenas } from './editor-cenas.mjs';
 import { criarMidia } from './midia.mjs';
@@ -111,6 +114,9 @@ const youtube = await criarModuloYouTube({ porta: PORTA, lerCorpo, json });
 // tela "Atualizações" (motoratualizar.mjs): conferir/baixar/aplicar a versão nova e o Claude trazer de volta as mudanças do usuário
 const atualizacoes = criarAtualizacoes({ RAIZ, lerCorpo, json, trabalhoRodando: () => trabalhoRodando(), log: (...a) => console.log(...a),
   sessaoOk: (req) => hostLocal(req, PORTA) && req.headers['x-volktra-sessao'] === SESSAO });
+const chavesApi = criarGerenciadorChaves();
+const roteirosSalvos = criarArmazemRoteiros();
+const narracoes = criarGerenciadorNarracoes({ chavesApi, enviarArquivo: (...a) => enviarArquivo(...a) });
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -607,7 +613,10 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 200, { paletas: v.PALETAS, padrao: v.PALETA_PADRAO, estilos, excluidos, estiloPadrao: v.ESTILO_PADRAO, transicoes: v.TRANSICOES });
     }
 
-    // ---------- API: perfis de roteiro (projetosperfis-roteiro) ----------
+    // ---------- API: chaves API (DPAPI) + roteiros salvos + narrações geradas + perfis ----------
+    if (await chavesApi.rotas(req, res, rota, { json, lerCorpo })) return;
+    if (await roteirosSalvos.rotas(req, res, rota, { json, lerCorpo })) return;
+    if (await narracoes.rotas(req, res, rota, { json, lerCorpo, url })) return;
     if (await rotasPerfis(req, res, rota, { json, lerCorpo })) return;
     // ---------- API: gerador de roteiro (o roteiro não é guardado; o texto só volta para a tela) ----------
     if (rota === '/api/roteiro' && req.method === 'POST') {
@@ -908,9 +917,20 @@ const servidor = http.createServer(async (req, res) => {
           materiais: [],
         } : {}),
         videos: [], narracao: null,
+        ...(dados.roteiroSalvoId ? { roteiroSalvoId: String(dados.roteiroSalvoId) } : {}),
+        ...(dados.narracaoGeradaId ? { narracaoGeradaId: String(dados.narracaoGeradaId) } : {}),
         status: 'enviando',
         criadoEm: new Date().toISOString(),
       };
+      if (dados.narracaoGeradaId) {
+        try {
+          const cop = narracoes.copiarParaProjeto(String(dados.narracaoGeradaId), pasta);
+          pedido.narracao = cop.arquivo;
+          if (pedido.formato === 'animado' || pedido.formato === 'tutorial') pedido.fala = 'narracao';
+        } catch (e) {
+          return json(res, 400, { erro: e.message });
+        }
+      }
       if (existente) Object.assign(pedido, { videos: existente.videos || [], link: existente.link, origem: existente.origem || null, trecho: existente.trecho || null, criadoEm: existente.criadoEm || pedido.criadoEm, ...(existente.aovivo ? { aovivo: existente.aovivo } : {}) });
       // marca (Brand Kit): a escolhida no formulário ('' = nenhuma); sem o campo, vale a padrão
       noPedido(pedido, dados.marca !== undefined ? String(dados.marca) : (await import('../motor/marca.mjs')).marcaPadrao()?.id, { FONTE_PADRAO });

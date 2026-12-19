@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/editor.css">
 <link rel="stylesheet" href="/midia.css">
 <link rel="stylesheet" href="/ia-contas.css">
+<link rel="stylesheet" href="/narracoes.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Sora:wght@400;500;600&family=Exo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
@@ -547,6 +548,10 @@
   </button>
 
   <div class="menu-titulo">Áudio</div>
+  <button class="menu-item" data-tela="narrar">
+    <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/><path d="M19 4l.6 1.4L21 6l-1.4.6L19 8l-.6-1.4L17 6l1.4-.6z"/></svg>
+    Gerar narração
+  </button>
   <button class="menu-item" data-tela="voz">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="2" width="8" height="12" rx="4"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/><path d="M20 3l.5 1.5L22 5l-1.5.5L20 7l-.5-1.5L18 5l1.5-.5z"/></svg>
     Aprimorar voz
@@ -746,7 +751,11 @@
 
       <div class="bloco largo escondido" id="n-bloco-narracao">
         <h2><span class="num">5</span> Narração</h2>
-        <p class="dica">O áudio que você gravou. A legenda vai sair dele.</p>
+        <p class="dica">Anexe um áudio gravado ou escolha uma faixa pronta em <b>Narrações geradas</b>. A legenda vai sair dela.</p>
+        <div class="rs-select-linha">
+          <select class="campo sel-narracao-gerada" id="n-narr-gerada" data-audio="#n-narr-gerada-audio"><option value="">Ou escolher de Narrações geradas…</option></select>
+        </div>
+        <audio id="n-narr-gerada-audio" class="gn-narr-audio escondido" controls style="margin-bottom:10px"></audio>
         <div class="soltar" id="n-soltar-audio">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
           <div><b>Arraste a narração aqui</b> ou clique para escolher</div>
@@ -771,6 +780,9 @@
       <div class="bloco largo">
         <h2><span class="num" id="n-num-roteiro">6</span> Roteiro — o que fazer com o vídeo</h2>
         <p class="dica">Escreva do seu jeito: o que destacar, textos que pulam, onde cortar, o tom, o final…</p>
+        <div class="rs-select-linha">
+          <select class="campo sel-roteiro-salvo" id="n-roteiro-salvo" data-alvo-texto="#n-roteiro" data-alvo-titulo="#n-titulo"><option value="">Carregar roteiro salvo…</option></select>
+        </div>
         <textarea class="campo" id="n-roteiro" placeholder="Ex.:
 - Corta o começo até o jogador pegar a bola
 - Em 0:05 texto vermelho &quot;QUE ISSO?!&quot; com zoom
@@ -1109,6 +1121,10 @@
             <b>Minha narração</b>
             <span>Gravei um áudio explicando. A legenda sai dele.</span>
           </button>
+          <button class="opcao" data-v="narracao-gerada">
+            <b>Narrações geradas</b>
+            <span>Escolha uma faixa gerada por IA na biblioteca do programa.</span>
+          </button>
           <button class="opcao" data-v="gravacao">
             <b>Fala na gravação</b>
             <span>Eu falo durante a própria gravação de tela.</span>
@@ -1117,6 +1133,10 @@
             <b>Sem fala</b>
             <span>Só os textos dos passos, música e efeitos.</span>
           </button>
+        </div>
+        <div id="t-bloco-narracao-gerada" class="escondido" style="margin-top:14px">
+          <select class="campo sel-narracao-gerada" id="t-narr-gerada" data-audio="#t-narr-gerada-audio"><option value="">Escolha uma narração gerada…</option></select>
+          <audio id="t-narr-gerada-audio" class="gn-narr-audio escondido" controls style="margin-top:8px"></audio>
         </div>
         <div id="t-bloco-narracao" class="escondido" style="margin-top:16px">
           <div class="soltar" id="t-soltar-audio">
@@ -1148,6 +1168,9 @@
       <div class="bloco">
         <h2><span class="num">6</span> Roteiro e observações</h2>
         <p class="dica">Onde dar zoom, o que apontar com seta, trechos para cortar ou acelerar, textos que pulam…</p>
+        <div class="rs-select-linha">
+          <select class="campo sel-roteiro-salvo" id="t-roteiro-salvo" data-alvo-texto="#t-roteiro" data-alvo-titulo="#t-titulo"><option value="">Carregar roteiro salvo…</option></select>
+        </div>
         <textarea class="campo baixo" id="t-roteiro" placeholder="Ex.:
 - Corta o começo até abrir o site
 - Acelera a parte do carregamento
@@ -1239,6 +1262,9 @@
       <div class="bloco largo">
         <h2><span class="num">3</span> Roteiro</h2>
         <p class="dica">Pode ser o texto completo, os tópicos ou só o assunto. Diga o que deve aparecer em cada parte (lista, número grande, comparação, tabela…) ou deixe o Claude decidir. Números, prazos e valores: escreva os certos — o Claude avisa o que ele tiver que completar sozinho.</p>
+        <div class="rs-select-linha">
+          <select class="campo sel-roteiro-salvo" id="a-roteiro-salvo" data-alvo-texto="#a-roteiro" data-alvo-titulo="#a-titulo"><option value="">Carregar roteiro salvo…</option></select>
+        </div>
         <textarea class="campo" id="a-roteiro" placeholder="Ex.:
 Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 1. Gancho: &quot;Você sabe pra onde vai parte do seu salário?&quot;
@@ -1270,7 +1296,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 
       <div class="bloco largo">
         <h2><span class="num">4</span> Voz</h2>
-        <p class="dica">Voz por inteligência artificial não é usada: ou você grava a sua, ou o vídeo vai só com textos, música e efeitos.</p>
+        <p class="dica">Escolha entre vídeo sem voz, sua própria gravação ou uma faixa criada em <b>Gerar narração</b> (com mixagem estúdio, ducking por sidechain e -14 LUFS).</p>
         <div class="opcoes" id="a-fala">
           <button class="opcao sel" data-v="nenhuma">
             <b>Sem voz</b>
@@ -1280,14 +1306,27 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
             <b>Minha narração</b>
             <span>Gravei a fala do roteiro. As cenas entram junto com a fala e a legenda sai dela.</span>
           </button>
+          <button class="opcao" data-v="narracao-gerada">
+            <b>Narrações geradas</b>
+            <span>Escolha uma faixa gerada via AI Studio ou Google Cloud TTS, pronta com mixagem de estúdio.</span>
+          </button>
         </div>
         <div id="a-bloco-narracao" class="escondido" style="margin-top:16px">
-          <div class="soltar" id="a-soltar-audio">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
-            <div><b>Arraste a narração aqui</b> ou clique para escolher</div>
-            <small>MP3, WAV, M4A, OGG — dica: passe antes em "Aprimorar voz"</small>
+          <div id="a-bloco-narracao-upload">
+            <div class="soltar" id="a-soltar-audio">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+              <div><b>Arraste a narração aqui</b> ou clique para escolher</div>
+              <small>MP3, WAV, M4A, OGG — dica: passe antes em "Aprimorar voz"</small>
+            </div>
+            <div class="arquivos" id="a-lista-audio"></div>
           </div>
-          <div class="arquivos" id="a-lista-audio"></div>
+          <div id="a-bloco-narracao-gerada" class="escondido">
+            <div class="rs-select-linha">
+              <select class="campo sel-narracao-gerada" id="a-narr-gerada" data-audio="#a-narr-gerada-audio"><option value="">Escolha uma narração gerada…</option></select>
+              <button type="button" class="botao fantasma" onclick="irPara('narrar')">Gerar nova narração</button>
+            </div>
+            <audio id="a-narr-gerada-audio" class="gn-narr-audio escondido" controls></audio>
+          </div>
           <div style="margin-top:22px; padding-top:18px; border-top:1px solid var(--linha)">
             <div class="rotulo" style="margin-bottom:12px">Legenda da fala</div>
             <div id="a-legenda"></div>
@@ -2104,7 +2143,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <section class="tela" id="tela-roteiro">
     <div class="formulario">
       <h1>Gerador de <em>roteiro</em></h1>
-      <p class="sub">Você dá a ideia, o Claude escreve o roteiro. É só copiar e colar onde quiser (no roteiro de um vídeo, no bloco de notas…). O roteiro gerado <b>não fica salvo</b> (copie antes de fechar); os <b>perfis de roteiro</b> ficam guardados.</p>
+      <p class="sub">Você dá a ideia, a IA escreve o roteiro. Salve os roteiros prontos na biblioteca abaixo para consultar depois, enviar direto para <b>Gerar narração</b> ou selecionar ao criar um vídeo.</p>
 
       <div class="bloco">
         <h2>Perfil do canal <span class="opcional">opcional</span></h2>
@@ -2190,13 +2229,128 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <div class="r-saida-topo">
           <h2 style="margin:0">Roteiro</h2>
           <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <button class="botao fantasma" id="r-outra">↻ Outra versão</button>
-            <button class="botao fantasma escondido" id="r-guardar" title="Guarda este roteiro (do jeito que está aqui, com as suas mudanças) como mais um modelo do perfil">⭐ Guardar no perfil</button>
-            <button class="botao" id="r-copiar">Copiar texto</button>
+            <button class="botao fantasma" id="r-outra">Outra versão</button>
+            <button class="botao fantasma escondido" id="r-guardar" title="Guarda este roteiro (do jeito que está aqui, com as suas mudanças) como mais um modelo do perfil">Guardar no perfil</button>
+            <button class="botao fantasma" id="r-copiar">Copiar texto</button>
+            <button class="botao" id="rs-enviar-narrar">Enviar para Gerar narração</button>
           </div>
         </div>
+        <div class="rs-salvar-linha">
+          <input class="campo" id="rs-titulo" maxlength="120" placeholder="Título do roteiro para salvar na biblioteca…">
+          <button type="button" class="botao fantasma" id="rs-salvar">Salvar roteiro</button>
+        </div>
+        <div class="api-msg" id="rs-msg"></div>
         <textarea class="campo r-saida" id="r-saida" spellcheck="false"></textarea>
-        <p class="dica" style="margin:8px 0 0">Pode editar aqui antes de copiar. Trechos com <b>[CONFERIR]</b> têm número, lei ou data — confira antes de postar.</p>
+        <p class="dica" style="margin:8px 0 0">Pode editar aqui antes de salvar ou copiar. Trechos com <b>[CONFERIR]</b> têm número, lei ou data — confira antes de postar.</p>
+      </div>
+
+      <div class="bloco" id="rs-bloco-lista">
+        <div class="rs-barra-topo">
+          <div>
+            <h2 style="margin:0">Roteiros salvos</h2>
+            <p class="dica" style="margin:4px 0 0">Consulte seus roteiros guardados, abra para editar ou envie direto para gerar a narração.</p>
+          </div>
+          <input class="campo rs-busca" id="rs-busca" type="search" placeholder="Filtrar roteiros salvos…">
+        </div>
+        <div class="rs-lista" id="rs-lista"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= GERAR NARRAÇÃO (AI Studio Gemini 3.8 TTS + Google Cloud Chirp 3: HD) ================= -->
+  <section class="tela" id="tela-narrar">
+    <div class="formulario">
+      <h1>Gerar <em>narração</em></h1>
+      <p class="sub">Gere narrações em qualidade de estúdio (-14 LUFS, 48 kHz) usando <b>Google AI Studio (Gemini 3.8 TTS)</b> ou <b>Google Cloud TTS (Chirp 3: HD)</b> com suas próprias chaves cadastradas em Configurações.</p>
+
+      <div class="gn-aviso-chave escondido" id="gn-aviso-chave">
+        <span id="gn-aviso-txt">Chave API não configurada para o provedor selecionado.</span>
+        <button type="button" class="botao fantasma" onclick="irPara('config')">Configurar chaves API</button>
+      </div>
+
+      <div class="form-grade">
+        <div class="bloco largo">
+          <h2><span class="num">1</span> Roteiro / Texto da narração</h2>
+          <p class="dica">Carregue um roteiro salvo ou cole o texto abaixo. Indicações como <i>Na tela:</i>, <i>LEGENDA DO POST:</i> e <i>#hashtags</i> são removidas automaticamente na síntese.</p>
+          <div class="rs-select-linha">
+            <select class="campo sel-roteiro-salvo" id="gn-roteiro-salvo"><option value="">Selecionar roteiro salvo…</option></select>
+            <input class="campo" id="gn-titulo" maxlength="100" placeholder="Nome desta narração (ex.: Internet em 2 min — Puck)" style="flex:1;min-width:220px">
+          </div>
+          <textarea class="campo" id="gn-texto" rows="7" placeholder="Cole o roteiro com timestamps [0:00–0:03] ou o texto corrido da fala…"></textarea>
+          <div class="gn-blocos-previa" id="gn-blocos-previa"></div>
+        </div>
+
+        <div class="bloco">
+          <h2><span class="num">2</span> API, Modelo e Tempo</h2>
+          <div class="rotulo">Provedor de voz</div>
+          <div class="atalhos unico" id="gn-provedor" style="margin-top:0">
+            <button type="button" class="chip sel" data-v="ai-studio">Google AI Studio (Gemini 3.8 TTS)</button>
+            <button type="button" class="chip" data-v="cloud-tts">Google Cloud TTS (Chirp 3: HD)</button>
+          </div>
+
+          <div id="gn-bloco-modelo" style="margin-top:16px">
+            <div class="rotulo">Modelo Gemini</div>
+            <div class="atalhos unico" id="gn-modelo" style="margin-top:0">
+              <button type="button" class="chip sel" data-v="gemini-3.8-flash-tts">3.8 Flash TTS (melhor atuação)</button>
+              <button type="button" class="chip" data-v="gemini-3.8-flash-lite-tts">3.8 Flash-Lite TTS (rápido)</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <div class="rotulo">Sincronização de tempo</div>
+            <div class="atalhos unico" id="gn-modo-tempo" style="margin-top:0">
+              <button type="button" class="chip sel" data-v="natural">Ritmo natural (cenas seguem a fala)</button>
+              <button type="button" class="chip" data-v="timestamps">Cravar nos tempos [0:00–0:03] do roteiro</button>
+            </div>
+          </div>
+
+          <div style="margin-top:16px">
+            <div class="rotulo">Velocidade: <strong id="gn-vel-lbl">1.00x</strong></div>
+            <input type="range" id="gn-velocidade" min="0.75" max="1.35" step="0.05" value="1.00" style="width:100%">
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h2><span class="num">3</span> Tom e Direção da Voz</h2>
+          <div id="gn-bloco-estilo">
+            <div class="rotulo">Presets rápidos (AI Studio)</div>
+            <div class="atalhos unico" id="gn-presets" style="margin-top:0"></div>
+            <div class="rotulo" style="margin-top:14px">Instrução de estilo / emoção <span class="opcional">opcional</span></div>
+            <textarea class="campo baixo" id="gn-estilo" rows="3" placeholder="Ex.: Brazilian Portuguese native speaker, tom didático e animado…"></textarea>
+          </div>
+          <p class="dica escondido" id="gn-cloud-estilo-dica">No Google Cloud TTS (Chirp 3: HD), a entonação natural vem da própria voz escolhida e da velocidade acima.</p>
+        </div>
+
+        <div class="bloco largo">
+          <div class="rs-barra-topo" style="margin-bottom:10px">
+            <h2 style="margin:0"><span class="num">4</span> Vozes disponíveis</h2>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+              <div class="atalhos unico" id="gn-filtro-genero" style="margin:0">
+                <button type="button" class="chip sel" data-v="">Todas</button>
+                <button type="button" class="chip" data-v="masculino">Masculinas</button>
+                <button type="button" class="chip" data-v="feminino">Femininas</button>
+              </div>
+              <input class="campo" id="gn-busca-voz" type="search" placeholder="Filtrar voz…" style="max-width:190px">
+            </div>
+          </div>
+          <div class="gn-vozes-grade" id="gn-vozes-grade"></div>
+          <audio id="gn-amostra-player" class="escondido"></audio>
+        </div>
+      </div>
+
+      <div class="acoes">
+        <span class="api-msg" id="gn-status" style="flex:1"></span>
+        <button type="button" class="botao" id="gn-gerar">Gerar narração</button>
+      </div>
+
+      <div class="bloco" id="gn-bloco-lista">
+        <div class="rs-barra-topo">
+          <div>
+            <h2 style="margin:0">Narrações geradas</h2>
+            <p class="dica" style="margin:4px 0 0">Todas as faixas prontas ficam disponíveis aqui e na opção <b>Narrações geradas</b> ao criar vídeos.</p>
+          </div>
+        </div>
+        <div class="gn-lista-narr" id="gn-lista-narr"></div>
       </div>
     </div>
   </section>
@@ -2661,8 +2815,59 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
         </div>
 
+        <div class="bloco largo" id="cfg-chaves-wrap">
+          <h2><span class="num">2</span> Chaves de API (Narração por IA)</h2>
+          <p class="dica">As chaves ficam criptografadas no cofre do Windows (DPAPI), nunca em texto puro nem no Git. Usadas pelo menu <b>Gerar narração</b>.</p>
+          <div class="api-grade">
+            <div class="api-card">
+              <div class="api-card-topo">
+                <b>Google AI Studio (Gemini 3.8 TTS)</b>
+                <span class="api-badge" id="cfg-ai-badge">Não configurada</span>
+              </div>
+              <p class="api-desc">Vozes expressivas com controle de estilo/emoção (Free Tier disponível em aistudio.google.com/apikey).</p>
+              <div class="api-mascara" id="cfg-ai-mascara"></div>
+              <input type="password" class="campo" id="cfg-ai-key" placeholder="Cole sua GEMINI_API_KEY (AIza…)" autocomplete="off">
+              <div class="api-acoes">
+                <button type="button" class="botao" id="cfg-ai-salvar">Salvar chave</button>
+                <button type="button" class="botao fantasma" id="cfg-ai-testar">Testar conexão</button>
+                <button type="button" class="botao fantasma" id="cfg-ai-apagar">Remover</button>
+              </div>
+              <div class="api-msg" id="cfg-ai-msg"></div>
+            </div>
+
+            <div class="api-card">
+              <div class="api-card-topo">
+                <b>Google Cloud TTS (Chirp 3: HD)</b>
+                <span class="api-badge" id="cfg-cloud-badge">Não configurada</span>
+              </div>
+              <p class="api-desc">1 milhão de caracteres grátis/mês em vozes Chirp 3: HD em pt-BR (API texttospeech.googleapis.com).</p>
+              <div class="api-mascara" id="cfg-cloud-mascara"></div>
+              <div class="atalhos unico" id="cfg-cloud-tipo" style="margin:0">
+                <button type="button" class="chip sel" data-v="api_key">API Key simples</button>
+                <button type="button" class="chip" data-v="service_account">JSON Conta de Serviço</button>
+              </div>
+              <div id="cfg-cloud-bloco-key">
+                <input type="password" class="campo" id="cfg-cloud-key" placeholder="Cole a API Key do Google Cloud (AIza…)" autocomplete="off">
+              </div>
+              <div id="cfg-cloud-bloco-sa" class="escondido">
+                <textarea class="campo api-sa-campo" id="cfg-cloud-sa" placeholder='Cole o JSON da conta de serviço ({"type":"service_account",...})'></textarea>
+                <label class="botao fantasma" style="margin-top:6px;display:inline-flex;cursor:pointer">
+                  Anexar arquivo .json
+                  <input type="file" id="cfg-cloud-sa-arq" accept=".json,application/json" hidden>
+                </label>
+              </div>
+              <div class="api-acoes">
+                <button type="button" class="botao" id="cfg-cloud-salvar">Salvar credencial</button>
+                <button type="button" class="botao fantasma" id="cfg-cloud-testar">Testar conexão</button>
+                <button type="button" class="botao fantasma" id="cfg-cloud-apagar">Remover</button>
+              </div>
+              <div class="api-msg" id="cfg-cloud-msg"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="bloco">
-          <h2><span class="num">2</span> Navegação</h2>
+          <h2><span class="num">3</span> Navegação</h2>
           <p class="dica">Controle o layout do menu lateral e atalhos rápidos.</p>
           <div class="cfg-switch-row">
             <div class="cfg-switch-info">
@@ -2680,7 +2885,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         </div>
 
         <div class="bloco">
-          <h2><span class="num">3</span> Programa e IA</h2>
+          <h2><span class="num">4</span> Programa e IA</h2>
           <p class="dica">Acesse rapidamente contas conectadas e atualizações.</p>
           <div class="cfg-atalhos">
             <button type="button" class="botao fantasma" onclick="irPara('ia')">Gerenciar contas de IA</button>
@@ -3004,10 +3209,11 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="ed-barra">
         <button class="botao" id="ce-play" title="Tocar/pausar (espaço)">▶</button><span id="ce-tempo" class="ce-tempo">0:00.0</span>
         <span class="sep"></span><button class="botao fantasma" id="ce-ver-quadro" title="Desenha um quadro da cena escolhida (ou do ponto atual) com as suas mudanças"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Ver com as mudanças</button><button class="botao fantasma" id="ce-previa" title="Desenha 10 s a partir da cena escolhida (ou do ponto atual), com a narração"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Prévia de 10 s</button>
+        <span class="sep"></span><button class="botao fantasma" id="ce-dividir-audio" title="Dividir clip de áudio selecionado no ponto atual (S)">Dividir áudio (S)</button><button class="botao fantasma" id="ce-add-sfx" title="Adicionar efeito sonoro no ponto atual">+ Efeito</button><label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer" title="Ouve as 3 faixas separadas (Música, Efeitos, Narração) com suas edições em tempo real"><input type="checkbox" id="ce-mix-vivo"> Mix ao vivo</label>
         <span class="sep"></span><button class="botao fantasma" id="ce-desfazer" title="Ctrl+Z">↶ Desfazer</button>
         <label>Zoom da linha <input type="range" id="ce-zoom-linha" min="4" max="160" value="20"></label>
       </div>
-      <div class="ed-rolagem" id="ce-rolagem" style="margin-top:8px"><div class="ed-faixas" id="ce-faixas"><div class="ed-regua" id="ce-regua"></div><div class="ed-faixa ce-faixa-cenas" data-nome="Cenas" id="ce-f-cenas"></div><div class="ed-faixa" data-nome="Fala" id="ce-f-fala"></div><div class="ed-faixa ce-faixa-pedacos" data-nome="Refazer" id="ce-f-pedacos"></div><div class="ed-cabeca" id="ce-cabeca"></div></div></div>
+      <div class="ed-rolagem" id="ce-rolagem" style="margin-top:8px"><div class="ed-faixas" id="ce-faixas"><div class="ed-regua" id="ce-regua"></div><div class="ed-faixa ce-faixa-cenas" data-nome="Cenas" id="ce-f-cenas"></div><div class="ed-faixa" data-nome="Fala" id="ce-f-fala"></div><div class="ed-faixa ce-faixa-audio ce-faixa-narr" data-nome="Narração" id="ce-f-narr"></div><div class="ed-faixa ce-faixa-audio ce-faixa-sfx" data-nome="Efeitos" id="ce-f-sfx"></div><div class="ed-faixa ce-faixa-audio ce-faixa-mus" data-nome="Música" id="ce-f-mus"></div><div class="ed-faixa ce-faixa-pedacos" data-nome="Refazer" id="ce-f-pedacos"></div><div class="ed-cabeca" id="ce-cabeca"></div></div></div>
     </div>
     <div class="ed-rodape"><span class="ed-status" id="ce-status"></span><span class="ce-estimativa" id="ce-estimativa"></span><button class="botao fantasma escondido" id="ce-cancelar">Cancelar</button><button class="botao fantasma" id="ce-descartar">Descartar</button><button class="botao" id="ce-aplicar">Aplicar e gerar vídeo</button></div>
   </div>
@@ -3130,6 +3336,10 @@ function irPara(tela) {
   if (tela === 'cortesanim' && typeof CA !== 'undefined') CA.abrir();
   if (tela === 'marca' && typeof MK !== 'undefined') MK.abrir();
   if (tela === 'atualizacao' && typeof AT !== 'undefined') AT.abrir(); else if (typeof AT !== 'undefined') AT.parar();
+  if (tela === 'config' && typeof CHAVES_API !== 'undefined') CHAVES_API.carregar();
+  if (tela === 'narrar' && typeof GN !== 'undefined') GN.abrir();
+  if (['roteiro', 'animado', 'novo', 'tutorial', 'narrar'].includes(tela) && typeof ROTEIROS_SALVOS !== 'undefined') ROTEIROS_SALVOS.carregar();
+  if (['animado', 'novo', 'tutorial'].includes(tela) && typeof GN !== 'undefined') GN.carregarLista();
   $('main').scrollTo(0, 0);
 }
 
@@ -3866,22 +4076,26 @@ const N = (() => {
     if (!slug($('#n-titulo').value)) return 'Dê um nome para o vídeo.';
     if (!formato) return 'Escolha o formato da edição.';
     if (!videos.itens.length) return 'Anexe pelo menos um vídeo.';
-    if (formato === 'video-narracao' && !narr.item) return 'Anexe a narração.';
+    if (formato === 'video-narracao' && !narr.item && !$('#n-narr-gerada')?.value) return 'Anexe a narração ou escolha uma em Narrações geradas.';
     if (!$('#n-roteiro').value.trim()) return 'Escreva o roteiro.';
     return null;
   }
+  $('#n-narr-gerada')?.addEventListener('change', validar);
   const botao = prepararBotao(form, faltando);
   $('.enviar', form).onclick = () => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
+    const narrGeradaId = formato === 'video-narracao' && !narr.item ? ($('#n-narr-gerada')?.value || undefined) : undefined;
     enviarPedido(form, {
       titulo: $('#n-titulo').value.trim(), formato, orientacao: ori.valor, roteiro: $('#n-roteiro').value,
+      roteiroSalvoId: $('#n-roteiro-salvo')?.value || undefined,
+      narracaoGeradaId: narrGeradaId,
       musica: valorUnico($('#n-musica')) || null, plataformas: valoresMulti($('#n-plataformas')), modelo: valorUnico($('#n-modelo')) || undefined,
       legenda: leg.valor(),
       enxugar: formato === 'somente-video' ? valorUnico($('#n-enxugar')) || 'nao' : undefined,
       recorte: rc.valor() || undefined,
       fundoNovo: valorUnico($('#n-fundo')) || valorUnico($('#n-rosto')) ? { tipo: valorUnico($('#n-fundo')) || false, rosto: valorUnico($('#n-rosto')) || false } : undefined,
       webcam: wc.valor(),
-    }, videos.itens, formato === 'video-narracao' ? narr.item : null, [], [], wc.item);
+    }, videos.itens, formato === 'video-narracao' && !narrGeradaId ? narr.item : null, [], [], wc.item);
   };
   return {
     limpar() {
@@ -3910,9 +4124,11 @@ const T = (() => {
   ligarOpcoes($('#t-fala'), v => {
     fala = v;
     $('#t-bloco-narracao').classList.toggle('escondido', v !== 'narracao');
+    $('#t-bloco-narracao-gerada')?.classList.toggle('escondido', v !== 'narracao-gerada');
     $('#t-bloco-legenda').classList.toggle('escondido', v === 'nenhuma');
     validar();
   });
+  $('#t-narr-gerada')?.addEventListener('change', validar);
 
   // lista de passos
   const passos = $('#t-passos');
@@ -3939,15 +4155,19 @@ const T = (() => {
     if (!videos.itens.length) return 'Anexe pelo menos uma gravação de tela.';
     if (!fala) return 'Diga de onde sai a fala do tutorial.';
     if (fala === 'narracao' && !narr.item) return 'Anexe a narração.';
+    if (fala === 'narracao-gerada' && !$('#t-narr-gerada')?.value) return 'Escolha uma narração gerada.';
     if (!listaPassos().length && !$('#t-roteiro').value.trim()) return 'Escreva os passos ou o roteiro.';
     return null;
   }
   const botao = prepararBotao(form, faltando);
   $('.enviar', form).onclick = () => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
+    const usaGerada = fala === 'narracao-gerada';
     enviarPedido(form, {
       titulo: $('#t-titulo').value.trim(), formato: 'tutorial', orientacao: ori.valor, roteiro: $('#t-roteiro').value,
-      passos: listaPassos(), fala, efeitos: valoresMulti($('#t-efeitos')), chamadaFinal: $('#t-chamada').value.trim(),
+      roteiroSalvoId: $('#t-roteiro-salvo')?.value || undefined,
+      narracaoGeradaId: usaGerada ? $('#t-narr-gerada').value : undefined,
+      passos: listaPassos(), fala: usaGerada ? 'narracao' : fala, efeitos: valoresMulti($('#t-efeitos')), chamadaFinal: $('#t-chamada').value.trim(),
       musica: valorUnico($('#t-musica')) || null, plataformas: valoresMulti($('#t-plataformas')),
       legenda: fala === 'nenhuma' ? { ativa: false } : leg.valor(),
       webcam: wc.valor(),
@@ -3997,7 +4217,14 @@ const AN = (() => {
   leg = criarLegenda($('#a-legenda'), { orientacao: () => ori.valor, video: () => null });
   previaPasta($('#a-titulo'), $('#a-pasta'), validar);
   $('#a-roteiro').oninput = validar;
-  ligarOpcoes($('#a-fala'), v => { fala = v; $('#a-bloco-narracao').classList.toggle('escondido', v !== 'narracao'); validar(); });
+  ligarOpcoes($('#a-fala'), v => {
+    fala = v;
+    $('#a-bloco-narracao').classList.toggle('escondido', v === 'nenhuma');
+    $('#a-bloco-narracao-upload')?.classList.toggle('escondido', v !== 'narracao');
+    $('#a-bloco-narracao-gerada')?.classList.toggle('escondido', v !== 'narracao-gerada');
+    validar();
+  });
+  $('#a-narr-gerada')?.addEventListener('change', validar);
 
   // paletas (vêm do motor\visuais.mjs)
   async function carregarPaletas() {
@@ -4123,16 +4350,20 @@ const AN = (() => {
     if (!slug($('#a-titulo').value)) return 'Dê um nome para o vídeo.';
     if (!$('#a-roteiro').value.trim()) return 'Escreva o roteiro (ou pelo menos o assunto).';
     if (fala === 'narracao' && !narr.item) return 'Anexe a narração (ou escolha "Sem voz").';
+    if (fala === 'narracao-gerada' && !$('#a-narr-gerada')?.value) return 'Escolha uma narração gerada (ou troque a opção de voz).';
     return null;
   }
   const botao = prepararBotao(form, faltando);
   $('.enviar', form).onclick = () => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
+    const usaGerada = fala === 'narracao-gerada';
     enviarPedido(form, {
       titulo: $('#a-titulo').value.trim(), formato: 'animado', orientacao: ori.valor, roteiro: $('#a-roteiro').value,
-      fala, estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
+      roteiroSalvoId: $('#a-roteiro-salvo')?.value || undefined,
+      narracaoGeradaId: usaGerada ? $('#a-narr-gerada').value : undefined,
+      fala: usaGerada ? 'narracao' : fala, estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
       musica: valorUnico($('#a-musica')) || null, plataformas: valoresMulti($('#a-plataformas')), tresD: valorUnico($('#a-tres')) || 'auto',
-      legenda: fala === 'narracao' ? leg.valor() : { ativa: false },
+      legenda: fala !== 'nenhuma' ? leg.valor() : { ativa: false },
       webcam: wc.valor(),
     }, [], fala === 'narracao' ? narr.item : null, materiais, poses, wc.item);
   };
@@ -5454,5 +5685,6 @@ fetch('/api/info').then(r => r.json()).then(d => {
 <script src="/cenas-usuario.js"></script>
 <script src="/ia-contas.js"></script>
 <script src="/tema.js"></script>
+<script src="/narracoes.js"></script>
 </body>
 </html>

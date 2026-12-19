@@ -35,3 +35,8 @@ Botão **🎬 Editor de cenas** em Meus vídeos (vídeos animados já gerados). 
 - Cada mudança pede `--estimar` (500 ms depois): o motor devolve os tempos de verdade de cada cena e quantos pedaços mudam; o rodapé
   mostra "Vai desenhar N de M pedaços · ~X". **Aplicar e gerar** guarda o edicao.json anterior em `trabalho\edicao-antes-do-editor.json`,
   grava o novo e roda o `animado.mjs` (render incremental). Recusa se o Claude está editando o vídeo.
+- **3 Faixas de Áudio Editáveis (Narração, Efeitos e Música):**
+  - **Narração** e **Música** exibem clips com waveform (`/cenas/audio-picos`), arrastáveis para mover, bordas esquerda/direita para cortar/trimar, divisão na agulha (`S` / botão **Dividir áudio**), volume, fade-in/out, mudo e **Ducking automático (sidechain)** na música (`edicao.json → audioEditor`).
+  - **Efeitos** exibe cada som de `edicao.json → sons` (`{ t, som, vol }`) como bloco individual arrastável/editável + botão **+ Efeito**.
+  - **Mix ao vivo:** prévia multitrack em tempo real via Web Audio API sincronizada com o `<video>` usando `/cenas/stems/<musica|efeitos|narracao>`.
+  - **Remixagem rápida:** quando apenas o áudio muda (`sons` / `audioEditor`), **Aplicar** recompõe `efeitos.wav` e roda `motor\mixar.mjs` com `-c:v copy` (~3–5 s, `-14 LUFS / -1,5 dBTP`) sem redesenhar frames de vídeo.

@@ -76,6 +76,7 @@ import { gerarMusica as gerarMusicaMotor, sementeDe, gravarWav, MUSICAS, MUSICA_
 import { criarMesa, gerarAmbiente, aplicarEco, AMBIENTES } from './efeitos.mjs';
 import { somDoUsuario, caminhoSom } from './sons.mjs';
 import { carregarPremium, PASTA_PREMIUM } from './premium.mjs';
+import { mixarTresPistas } from './mixar.mjs';
 
 const RAIZ = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const FFMPEG = exigirFfmpeg();
@@ -445,26 +446,70 @@ const filtro = ENCAIXE === 'fundo-borrado'
     `[vfundo][vfrente]overlay=(W-w)/2:(H-h)/2,${zoomEtc}`,
   ]
   : [`[0:v]fps=${FPS},${CROP_RECORTE}scale=${W}:${H}:force_original_aspect_ratio=increase:flags=lanczos,crop=${W}:${H}:(iw-${W})*${FOCO_X}:(ih-${H})*${FOCO_Y},${nitidez}${zoomEtc}`];
-// áudio: [0] vídeo, [1] efeitos, depois narração e música (se tiver)
+// áudio: preserva stem trabalho\narracao.wav sempre que houver narração;
+// usa mixagem estúdio em 3 pistas (sidechain real + loudnorm 2-pass -14 LUFS / -1.5 dBTP)
 const entradasAudio = []; const mix = [];
 let idx = 2;
-const fundo = CFG.fundo || { normal: 1.0, narrando: NARR ? 0.18 : 1.0 };
-if (TEM_AUDIO) { filtro.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${volExpr(fundo.normal, fundo.narrando)}:eval=frame[fundo]`); mix.push('[fundo]'); }
+let mixEstudioPronto = null;
 if (NARR) {
-  entradasAudio.push('-i', path.join(PASTA, NARR));
+  const narrOrigem = path.join(PASTA, NARR);
+  const narrStem = path.join(TRAB, 'narracao.wav');
   const ms = Math.round(NARR_INI * 1000);
-  filtro.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad[narr]`); mix.push('[narr]'); idx++;
+  const afNarr = ms > 0
+    ? `aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad,atrim=0:${DUR.toFixed(3)}`
+    : `aresample=48000,aformat=channel_layouts=stereo,apad,atrim=0:${DUR.toFixed(3)}`;
+  spawnSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', '-i', narrOrigem, '-af', afNarr, '-ar', '48000', '-ac', '2', '-c:a', 'pcm_s16le', narrStem], { windowsHide: true });
 }
-if (MUSICA) {
-  entradasAudio.push('-i', 'musica.wav');
-  const mv = CFG.musicaVolume || { normal: 0.32, narrando: 0.11 };
-  // silêncio antes do susto: a música cai em ~1 s até quase nada e volta rápido logo depois do susto
-  const sil = (CFG.musicaSilencio || []).filter((t) => Number.isFinite(+t) && t > 1).map((t) => `clip(min((t-${(t - 1.1).toFixed(2)})/0.6,(${(+t + 0.35).toFixed(2)}-t)/0.25),0,1)`);
-  const corte = sil.length ? `,volume='1-0.92*${sil.reduce((a, e) => `max(${a},${e})`, '0')}':eval=frame` : '';
-  filtro.push(`[${idx}:a]volume=${volExpr(mv.normal, mv.narrando)}:eval=frame${corte}[mus]`); mix.push('[mus]'); idx++;
+const usarMixEstudio = !TEM_AUDIO && !AMBIENTE && (NARR || CFG.audioEditor) && (!CFG.musicaSilencio || !CFG.musicaSilencio.length);
+if (usarMixEstudio) {
+  const masterWav = path.join(TRAB, 'mix-estudio.wav');
+  const mv = CFG.musicaVolume || { normal: 0.30, narrando: 0.10 };
+  mixarTresPistas({
+    duracao: DUR,
+    narracaoWav: NARR ? path.join(TRAB, 'narracao.wav') : null,
+    musicaWav: MUSICA ? path.join(TRAB, 'musica.wav') : null,
+    efeitosWav: path.join(TRAB, 'efeitos.wav'),
+    saidaAudioWav: masterWav,
+    trabalhoDir: TRAB,
+    audioEditor: CFG.audioEditor || null,
+    musicaVolume: Number(mv.normal) || 0.30,
+    efeitosVolume: NARR ? 0.55 : 1.0,
+    ducking: Boolean(NARR),
+    ffmpegBin: FFMPEG,
+  });
+  entradasAudio.push('-i', 'mix-estudio.wav');
+  filtro.push(`[${idx}:a]atrim=0:${DUR.toFixed(3)}[a]`);
+  mixEstudioPronto = masterWav;
+  idx++;
+} else {
+  const fundo = CFG.fundo || { normal: 1.0, narrando: NARR ? 0.18 : 1.0 };
+  if (TEM_AUDIO) { filtro.push(`[0:a]aresample=48000,aformat=channel_layouts=stereo,volume=${volExpr(fundo.normal, fundo.narrando)}:eval=frame[fundo]`); mix.push('[fundo]'); }
+  if (NARR) {
+    entradasAudio.push('-i', path.join(PASTA, NARR));
+    const ms = Math.round(NARR_INI * 1000);
+    if (MUSICA) {
+      filtro.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad,asplit=2[narr][narr_sc]`);
+    } else {
+      filtro.push(`[${idx}:a]aresample=48000,aformat=channel_layouts=stereo,adelay=${ms}|${ms},apad[narr]`);
+    }
+    mix.push('[narr]'); idx++;
+  }
+  if (MUSICA) {
+    entradasAudio.push('-i', 'musica.wav');
+    const mv = CFG.musicaVolume || { normal: 0.32, narrando: 0.11 };
+    const sil = (CFG.musicaSilencio || []).filter((t) => Number.isFinite(+t) && t > 1).map((t) => `clip(min((t-${(t - 1.1).toFixed(2)})/0.6,(${(+t + 0.35).toFixed(2)}-t)/0.25),0,1)`);
+    const corte = sil.length ? `,volume='1-0.92*${sil.reduce((a, e) => `max(${a},${e})`, '0')}':eval=frame` : '';
+    if (NARR) {
+      filtro.push(`[${idx}:a]volume=${(Number(mv.normal) || 0.30).toFixed(3)}${corte}[mus0]`);
+      filtro.push('[mus0][narr_sc]sidechaincompress=threshold=0.012:ratio=8:attack=35:release=340:level_sc=1.6:makeup=1[mus]');
+    } else {
+      filtro.push(`[${idx}:a]volume=${volExpr(mv.normal, mv.narrando)}:eval=frame${corte}[mus]`);
+    }
+    mix.push('[mus]'); idx++;
+  }
+  if (AMBIENTE) { entradasAudio.push('-i', 'ambiente.wav'); filtro.push(`[${idx}:a]volume=${volExpr(0.45, 0.28)}:eval=frame[amb]`); mix.push('[amb]'); idx++; }
+  mix.push('[1:a]');
 }
-if (AMBIENTE) { entradasAudio.push('-i', 'ambiente.wav'); filtro.push(`[${idx}:a]volume=${volExpr(0.45, 0.28)}:eval=frame[amb]`); mix.push('[amb]'); idx++; }
-mix.push('[1:a]');
 if (LOGO) { entradasAudio.push('-i', LOGO); filtro.push(filtroLogo(MARCA, W, H, idx)); idx++; }
 if (WEBCAM) { filtro.push(...filtroWebcam(idx)); idx++; for (let i = 0; i < filtro.length; i++) filtro[i] = filtro[i].replace('@APARECE@', WEBCAM.aparece); }
 // imagens por cima (emojis/figurinhas): depois da legenda, antes da logo; caem de leve ao entrar
@@ -479,7 +524,9 @@ IMAGENS.forEach((im, k) => {
 // compressor (opcional, "compressor": true): segura os picos do bumbo quando o áudio é só música + efeitos,
 // senão o loudnorm não consegue chegar a -14 LUFS sem estourar o pico (usado pelo animado.mjs sem narração)
 const COMP = CFG.compressor ? 'acompressor=threshold=0.08:ratio=4:attack=3:release=120:makeup=2,alimiter=limit=0.7:level=false,' : '';
-filtro.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${DUR.toFixed(3)},${COMP}loudnorm=I=-14:TP=-1.5:LRA=11${COMP ? ',aresample=48000,alimiter=limit=0.7:attack=1:release=60:level=false' : ''}[a]`);
+if (!mixEstudioPronto) {
+  filtro.push(`${mix.join('')}amix=inputs=${mix.length}:normalize=0:duration=longest,atrim=0:${DUR.toFixed(3)},${COMP}loudnorm=I=-14:TP=-1.5:LRA=11${COMP ? ',aresample=48000,alimiter=limit=0.7:attack=1:release=60:level=false' : ''}[a]`);
+}
 const filtroTxt = filtro.join(';');
 fs.writeFileSync(path.join(TRAB, 'filtro.txt'), filtroTxt);
 

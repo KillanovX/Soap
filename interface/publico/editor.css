@@ -76,3 +76,25 @@ kbd { font-family: Consolas, monospace; font-size: 11px; padding: 1px 5px; borde
 .ed-painel textarea.campo { resize: vertical; }
 .ed-painel textarea.campo { min-height: 0; height: auto; }
 .ed-painel .dica { font-size: 12px; }
+
+/* Faixas de áudio multitrack no Editor de cenas (Narração, Efeitos, Música) */
+.ce-faixa-audio { height: 38px; position: relative; }
+.ce-faixa-audio.muda { opacity: .42; }
+.ce-faixa-narr { --ac: #22F23C; }
+.ce-faixa-sfx  { --ac: #FFC400; height: 32px; }
+.ce-faixa-mus  { --ac: #00D1FF; }
+.ce-clip { position: absolute; top: 4px; height: 30px; border-radius: 6px; background: color-mix(in srgb, var(--ac) 20%, #111); border: 1px solid color-mix(in srgb, var(--ac) 68%, transparent); cursor: grab; overflow: hidden; user-select: none; }
+.ce-clip:active { cursor: grabbing; }
+.ce-clip.sel { outline: 2px solid #ffd60a; z-index: 2; }
+.ce-clip-rot { position: relative; z-index: 1; display: block; padding: 0 10px; font-size: 10.5px; font-weight: 600; line-height: 28px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0 1px 2px rgba(0, 0, 0, .85); pointer-events: none; }
+.ce-clip-onda { position: absolute; inset: 2px 4px; display: flex; align-items: center; gap: 1px; opacity: .45; pointer-events: none; }
+.ce-clip-onda i { flex: 1; background: var(--ac); border-radius: 1px; min-height: 2px; }
+.ce-borda-esq { position: absolute; left: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(255, 255, 255, .16); z-index: 2; }
+.ce-borda-dir { position: absolute; right: 0; top: 0; bottom: 0; width: 7px; cursor: ew-resize; background: rgba(255, 255, 255, .16); z-index: 2; }
+.ce-borda-esq:hover, .ce-borda-dir:hover { background: rgba(255, 214, 10, .7); }
+.ce-sfx { position: absolute; top: 4px; height: 24px; min-width: 28px; padding: 0 7px; border-radius: 9999px; background: color-mix(in srgb, #FFC400 26%, #141414); border: 1px solid rgba(255, 196, 0, .75); color: #fff; font-size: 10.5px; font-weight: 600; line-height: 22px; white-space: nowrap; cursor: grab; user-select: none; }
+.ce-sfx:active { cursor: grabbing; }
+.ce-sfx.sel { outline: 2px solid #fff; z-index: 2; }
+.ce-mixer-mini { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--linha); }
+.ce-mixer-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12.5px; }
+.ce-mixer-linha input[type="range"] { flex: 1; max-width: 140px; }

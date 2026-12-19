@@ -1111,6 +1111,7 @@ const final = {
   zoomInicio: CFG.zoomInicio ?? false,
   whooshInicio: CFG.whooshInicio ?? false,
   webcam: CFG.webcam, // webcam por cima (editar.mjs); sem o campo, vale a do pedido.json
+  audioEditor: CFG.audioEditor || undefined,
 };
 fs.writeFileSync(path.join(TRAB, 'edicao-final.json'), JSON.stringify(final, null, 1));
 log('3/3 Música, efeitos sonoros' + (NARR ? ', narração e legenda' : '') + '...');
