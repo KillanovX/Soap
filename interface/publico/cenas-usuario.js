@@ -16,10 +16,10 @@ const CU = (() => {
         <div class="cu-id">tipo <code>${esc(c.id)}</code> · ${c.atualizadaEm ? 'mudada em ' + quando(c.atualizadaEm) : ''}</div>
         ${c.descricao ? `<p class="cu-desc">${esc(c.descricao)}</p>` : ''}
         ${campos.length ? `<details class="cu-campos"><summary>Campos (${campos.length})</summary><ul>${campos.map(([k, v]) => `<li><code>${esc(k)}</code> ${esc(v)}</li>`).join('')}</ul><div class="cu-exemplo"><b>Exemplo:</b> <code>${esc(exemplo)}</code></div></details>` : ''}
-        ${testando?.id === c.id && testando.erro ? `<div class="aviso">⚠ O teste falhou: ${esc(testando.erro)}</div>` : ''}
+        ${testando?.id === c.id && testando.erro ? `<div class="aviso">${ic('alert-triangle')} O teste falhou: ${esc(testando.erro)}</div>` : ''}
         <div class="cu-acoes">
-          ${c.temTeste ? '<button class="botao fantasma" data-acao="ver">▶ Ver teste</button>' : ''}
-          <button class="botao fantasma" data-acao="testar" ${ocupada ? 'disabled' : ''}>${ocupada ? 'Testando…' : '↻ Testar'}</button>
+          ${c.temTeste ? `<button class="botao fantasma" data-acao="ver">${ic('play')} Ver teste</button>` : ''}
+          <button class="botao fantasma" data-acao="testar" ${ocupada ? 'disabled' : ''}>${ocupada ? 'Testando…' : `${ic('refresh-cw')} Testar`}</button>
           <button class="botao fantasma perigo" data-acao="apagar">Apagar</button>
         </div>
       </div>

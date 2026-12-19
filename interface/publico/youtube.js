@@ -49,8 +49,8 @@ const YT = (() => {
   /* ---------- conexões ---------- */
   function desenharCredenciais(c) {
     q('#yt-estado-cred').innerHTML =
-      `<span class="yt-selo ${c.apiKey ? 'ok' : 'ruim'}">${c.apiKey ? '✔ API key ' + esc(c.apiKeyMascara) : '✖ Sem API key'}</span>` +
-      `<span class="yt-selo ${c.oauth ? 'ok' : 'ruim'}">${c.oauth ? '✔ OAuth ' + esc(c.clientIdMascara) : '✖ Sem Client ID/Secret'}</span>`;
+      `<span class="yt-selo ${c.apiKey ? 'ok' : 'ruim'}">${c.apiKey ? ic('check') + ' API key ' + esc(c.apiKeyMascara) : ic('x') + ' Sem API key'}</span>` +
+      `<span class="yt-selo ${c.oauth ? 'ok' : 'ruim'}">${c.oauth ? ic('check') + ' OAuth ' + esc(c.clientIdMascara) : ic('x') + ' Sem Client ID/Secret'}</span>`;
     q('#yt-redirect').textContent = c.redirectUri;
     q('#yt-conectar').disabled = !c.oauth;
     q('#yt-conectar-dica').textContent = c.oauth ? '' : 'Cadastre o Client ID e o Client Secret (lá embaixo) para conectar um canal.';
@@ -106,7 +106,7 @@ const YT = (() => {
       espera = setInterval(async () => {
         if (Date.now() - inicio > 5 * 60_000) { clearInterval(espera); return; }
         await carregar();
-        if (JSON.stringify(estado?.conexoes || []) !== antes) { clearInterval(espera); msg(alvo, 'ok', conexaoId ? '✔ Permissão atualizada.' : '✔ Canal conectado.'); aoConcluir?.(); }
+        if (JSON.stringify(estado?.conexoes || []) !== antes) { clearInterval(espera); msg(alvo, 'ok', conexaoId ? ic('check') + ' Permissão atualizada.' : ic('check') + ' Canal conectado.'); aoConcluir?.(); }
       }, 2000);
     } catch (e) { msg(alvo, 'erro', esc(e.message)); }
   }
@@ -131,7 +131,7 @@ const YT = (() => {
       try {
         desenharCredenciais(await api('credenciais', { metodo: 'POST', corpo }));
         ['#yt-apikey', '#yt-clientid', '#yt-secret'].forEach((s) => (q(s).value = ''));
-        msg('#yt-msg-cred', 'ok', '✔ Guardado no cofre do Windows (cifrado, só abre na sua conta).');
+        msg('#yt-msg-cred', 'ok', ic('check') + ' Guardado no cofre do Windows (cifrado, só abre na sua conta).');
         await carregar();
       } catch (e) { msg('#yt-msg-cred', 'erro', esc(e.message)); }
     };
@@ -139,8 +139,8 @@ const YT = (() => {
       msg('#yt-msg-cred', '', 'Testando…');
       try {
         const r = await api('testar', { metodo: 'POST' });
-        const linhas = [`${r.apiKey.ok ? '✔' : '✖'} API key: ${esc(r.apiKey.ok ? r.apiKey.detalhe : r.apiKey.erro)}`,
-          ...r.conexoes.map((c) => `${c.ok ? '✔' : '✖'} ${esc(c.titulo)}: ${c.ok ? (c.inscritos === null ? 'ok' : num(c.inscritos) + ' inscritos') : esc(c.erro)}`)];
+        const linhas = [`${r.apiKey.ok ? ic('check') : ic('x')} API key: ${esc(r.apiKey.ok ? r.apiKey.detalhe : r.apiKey.erro)}`,
+          ...r.conexoes.map((c) => `${c.ok ? ic('check') : ic('x')} ${esc(c.titulo)}: ${c.ok ? (c.inscritos === null ? 'ok' : num(c.inscritos) + ' inscritos') : esc(c.erro)}`)];
         if (!r.conexoes.length) linhas.push('– Nenhum canal conectado para testar o login.');
         const tudo = r.apiKey.ok && r.conexoes.every((c) => c.ok);
         msg('#yt-msg-cred', tudo ? 'ok' : 'erro', '<ul>' + linhas.map((l) => `<li>${l}</li>`).join('') + '</ul>');
@@ -189,10 +189,10 @@ const YT = (() => {
           ${emSalvos && v.nota ? `<div class="yi-nota">${esc(v.nota)}</div>` : ''}
           <div class="yi-acoes">
             ${emSalvos ? '<button data-acao="nota">Nota</button><button data-acao="tirar">Remover</button>'
-              : `<button data-acao="salvar" class="${v.salvo ? 'salvo' : ''}">${v.salvo ? '★ Salvo' : '☆ Salvar'}</button>`}
-            <button data-acao="parecidas" title="O Claude sugere vídeos parecidos">✨ Parecidas</button>
-            <button data-acao="clonar-ideia" title="Levar o tema deste vídeo para o Roteiro ou o Vídeo animado (a SUA versão)">💡 Clonar ideia</button>
-            <button data-acao="clonar-estilo" title="Baixar este vídeo para o Importar biblioteca: o Claude aprende o jeito de editar e cria um estilo novo">🧬 Clonar estilo</button>
+              : `<button data-acao="salvar" class="${v.salvo ? 'salvo' : ''}">${v.salvo ? ic('star-fill') + ' Salvo' : ic('star') + ' Salvar'}</button>`}
+            <button data-acao="parecidas" title="O Claude sugere vídeos parecidos">${ic('sparkles')} Parecidas</button>
+            <button data-acao="clonar-ideia" title="Levar o tema deste vídeo para o Roteiro ou o Vídeo animado (a SUA versão)">${ic('lightbulb')} Clonar ideia</button>
+            <button data-acao="clonar-estilo" title="Baixar este vídeo para o Importar biblioteca: o Claude aprende o jeito de editar e cria um estilo novo">${ic('dna')} Clonar estilo</button>
           </div>
         </div>
       </div>`;
@@ -251,7 +251,7 @@ const YT = (() => {
         salvosCache = await api('ideias/salvos');
         q('#yi-n-salvos').textContent = salvosCache.length ? `(${salvosCache.length})` : '';
         q('#yi-grade-salvos').innerHTML = salvosCache.length ? salvosCache.map((v) => card(v, true)).join('')
-          : '<div class="yt-vazio" style="grid-column:1/-1"><b>Nenhuma ideia salva</b>Na busca, clique em ☆ Salvar nos vídeos que quer guardar.</div>';
+          : '<div class="yt-vazio" style="grid-column:1/-1"><b>Nenhuma ideia salva</b>Na busca, clique em Salvar nos vídeos que quer guardar.</div>';
       } catch (e) { q('#yi-grade-salvos').innerHTML = `<div class="yi-status erro">${esc(e.message)}</div>`; }
     }
     async function canais() {
@@ -285,7 +285,7 @@ const YT = (() => {
         if (b.dataset.acao === 'salvar') {
           if (v.salvo) await api('ideias/salvos/' + id, { metodo: 'DELETE' }); else await api('ideias/salvos', { metodo: 'POST', corpo: { videoId: id } });
           v.salvo = !v.salvo;
-          b.classList.toggle('salvo', v.salvo); b.textContent = v.salvo ? '★ Salvo' : '☆ Salvar';
+          b.classList.toggle('salvo', v.salvo); b.innerHTML = v.salvo ? ic('star-fill') + ' Salvo' : ic('star') + ' Salvar';
           salvos();
         }
         if (b.dataset.acao === 'tirar') { await api('ideias/salvos/' + id, { metodo: 'DELETE' }); if (ultimo) { const u = ultimo.itens.find((x) => x.id === id); if (u) u.salvo = false; } salvos(); }
@@ -416,7 +416,7 @@ const YT = (() => {
       }
       const p = d.periodo;
       q('#ypn-info').innerHTML = `<b>${dataBR(p.de)} a ${dataBR(p.ate)}</b> (${p.dias} dias) comparado com ${dataBR(p.anterior.de)} a ${dataBR(p.anterior.ate)}
-        · <span title="O YouTube Analytics leva 2 a 3 dias para fechar os números de cada dia">⚠ o YouTube atrasa 2–3 dias</span>
+        · <span title="O YouTube Analytics leva 2 a 3 dias para fechar os números de cada dia">${ic('alert-triangle')} o YouTube atrasa 2–3 dias</span>
         ${d.sincronizando ? ' · <b>atualizando…</b>' : d.sincronizadoEm ? ` · atualizado ${desde(d.sincronizadoEm)}` : ''}`;
       const ativos = d.canais.filter((c) => !c.semDados);
       let html = '';
@@ -650,7 +650,7 @@ const YT = (() => {
           <div class="yu-thumb" data-acao="thumb" title="Trocar a thumbnail (JPG/PNG, até 2 MB, 1280×720; maior é convertida)"><span>+ Thumb</span></div>
           <div class="yu-nome"><b title="${esc(it.arquivo)}">${esc(it.nome)}</b><small>${tamanhoArq(it.tamanho || 0)}${it.existe ? '' : ' · <span style="color:var(--vermelho)">arquivo não encontrado</span>'}</small>
             <span class="status ${COR[it.status]}">${ROT[it.status] || it.status}</span>${it.status === 'pronto' && it.meta.publicacao === 'agendar' ? ` <span class="status pronto">Programado ${esc(fmtData(it.meta.publicarEm))}</span>` : ''}</div>
-          ${ed ? '<button class="botao fantasma yu-sugerir" data-acao="sugerir">✨ Sugerir com Claude</button>' : ''}
+          ${ed ? `<button class="botao fantasma yu-sugerir" data-acao="sugerir">${ic('sparkles')} Sugerir com Claude</button>` : ''}
         </div>
         ${progresso}
         ${it.erro ? `<div class="yt-msg erro" data-erro>${esc(it.erro)}</div>` : ''}
@@ -713,7 +713,7 @@ const YT = (() => {
       msg('#yu-msg', '', rotulo);
       try {
         const r = await api(caminho, { metodo: 'POST', corpo: { ...corpo, conexaoId: canalPadrao } });
-        msg('#yu-msg', r.ids.length ? 'ok' : '', r.ids.length ? `✔ ${r.ids.length} vídeo(s) na fila como rascunho. Confira título e publicação e clique em Enviar.` : 'Nenhum vídeo escolhido.');
+        msg('#yu-msg', r.ids.length ? 'ok' : '', r.ids.length ? `${ic('check')} ${r.ids.length} vídeo(s) na fila como rascunho. Confira título e publicação e clique em Enviar.` : 'Nenhum vídeo escolhido.');
         await carregar(true);
       } catch (e) { msg('#yu-msg', 'erro', esc(e.message)); }
     }
@@ -723,7 +723,7 @@ const YT = (() => {
         const r = await fetch(`/api/youtube/uploads/arquivo?nome=${encodeURIComponent(f.name)}&conexaoId=${encodeURIComponent(canalPadrao)}`, { method: 'PUT', headers: { 'X-Volktra-Sessao': SESSAO }, body: f });
         if (!r.ok) { msg('#yu-msg', 'erro', esc((await r.json().catch(() => ({}))).erro || 'Falhou ao copiar ' + f.name)); return; }
       }
-      msg('#yu-msg', 'ok', `✔ ${arqs.length} vídeo(s) na fila como rascunho.`);
+      msg('#yu-msg', 'ok', `${ic('check')} ${arqs.length} vídeo(s) na fila como rascunho.`);
       carregar(true);
     }
     /* janela "Dos meus vídeos" */
@@ -855,7 +855,7 @@ const YT = (() => {
         videos[i] = { ...videos[i], ...novo, thumb: videos[i].thumb, views: videos[i].views, privacidade: videos[i].privacidade, agendadoPara: videos[i].agendadoPara, publicadoEm: videos[i].publicadoEm };
         q(`.ys-video[data-id="${editando.id}"]`).outerHTML = linhaVideo(videos[i]);
         janela().classList.add('escondido');
-        msg('#ys-msg', 'ok', '✔ Salvo no YouTube.');
+        msg('#ys-msg', 'ok', ic('check') + ' Salvo no YouTube.');
         atualizarCota();
       } catch (e) {
         if (e.codigo === 'insufficientPermissions') { janela().classList.add('escondido'); pedirPermissao(e, '#ys-msg', () => {}); }
@@ -901,7 +901,7 @@ const YT = (() => {
     function comentario(c, eu, extra = '') {
       return `<div class="ye-com">
         ${c.foto ? `<img src="${esc(c.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : '<div class="sem-foto"></div>'}
-        <div class="corpo"><div class="ye-cab"><b class="${eu ? 'ye-eu' : ''}">${esc(c.autor)}${eu ? ' (você)' : ''}</b><span>${esc(tempo(c.em))}${c.editadoEm ? ' (editado)' : ''}</span>${c.curtidas ? `<span>♥ ${num(c.curtidas)}</span>` : ''}${extra}</div>
+        <div class="corpo"><div class="ye-cab"><b class="${eu ? 'ye-eu' : ''}">${esc(c.autor)}${eu ? ' (você)' : ''}</b><span>${esc(tempo(c.em))}${c.editadoEm ? ' (editado)' : ''}</span>${c.curtidas ? `<span style="display:inline-flex;align-items:center;gap:3px">${ic('heart')} ${num(c.curtidas)}</span>` : ''}${extra}</div>
         <p class="ye-texto">${esc(c.texto)}</p></div></div>`;
     }
     function cartao(t) {
@@ -916,14 +916,14 @@ const YT = (() => {
           ${t.podeResponder ? '<button class="botao" data-acao="responder">Responder</button>' : '<small class="dica" style="margin:0">Este comentário não aceita respostas.</small>'}
           ${t.respostasOcultas ? `<button class="botao fantasma" data-acao="ver">Ver todas as ${num(t.totalRespostas)} respostas (1 crédito)</button>
             ${filtro === 'sem-resposta' ? '<small class="dica" style="margin:0">Pode já ter resposta sua entre as escondidas.</small>' : ''}` : ''}
-          ${t.respondiEu ? '<span class="yt-selo ok">✔ Você já respondeu</span>' : ''}
+          ${t.respondiEu ? `<span class="yt-selo ok">${ic('check')} Você já respondeu</span>` : ''}
         </div>
         <div class="ye-editor escondido">
           <label><span class="rotulo">Sua resposta <span class="yt-contador" data-de="ye-txt-${esc(t.id)}" data-max="${LIMITE}"></span></span>
             <textarea class="campo" id="ye-txt-${esc(t.id)}" rows="3" placeholder="Escreva sua resposta…"></textarea></label>
           <div class="linha">
             <input class="campo" data-campo="pedido" maxlength="400" placeholder="Opcional p/ o Claude: direcionamento (ex.: agradecer e dizer que a parte 2 sai sexta)">
-            <button class="botao fantasma" data-acao="sugerir">✨ Sugerir resposta</button>
+            <button class="botao fantasma" data-acao="sugerir">${ic('sparkles')} Sugerir resposta</button>
           </div>
           <div class="linha" style="justify-content:flex-end">
             <small class="dica" data-campo="etapa" style="margin:0 auto 0 0"></small>
@@ -978,7 +978,7 @@ const YT = (() => {
         txt.value = antes;
         etapa.textContent = '';
         if (e.name !== 'AbortError') msg('#ye-msg-' + t.id, 'erro', esc(e.message));
-      } finally { sugerindo = null; b.textContent = '✨ Sugerir resposta'; txt.classList.remove('escrevendo'); txt.readOnly = false; atualizarContadores(ed); txt.focus(); }
+      } finally { sugerindo = null; b.innerHTML = ic('sparkles') + ' Sugerir resposta'; txt.classList.remove('escrevendo'); txt.readOnly = false; atualizarContadores(ed); txt.focus(); }
     }
     async function enviar(el, t) {
       const ed = el.closest('.ye-editor'), txt = ed.querySelector('textarea'), alvo = '#ye-msg-' + t.id;
@@ -997,7 +997,7 @@ const YT = (() => {
         const r = await api(`comentarios/${encodeURIComponent(t.id)}/responder`, { metodo: 'POST', corpo: { conexaoId: canal, texto, confirmado: true } });
         t.respostas.push(r.resposta); t.totalRespostas++; t.respondiEu = true;
         trocarCartao(t);
-        msg('#ye-msg', 'ok', `✔ Resposta enviada para ${esc(t.comentario.autor)}.`);
+        msg('#ye-msg', 'ok', `${ic('check')} Resposta enviada para ${esc(t.comentario.autor)}.`);
         atualizarCota();
       } catch (e) {
         b.disabled = false; b.textContent = 'Enviar resposta (50 créditos)';
@@ -1056,7 +1056,7 @@ const YT = (() => {
           <div class="yi-titulo" title="${esc(v.titulo)}">${esc(v.titulo)}</div>
           <div class="yi-canal">${v.avatarCanal ? `<img src="${esc(v.avatarCanal)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}${esc(v.canal)} · ${v.inscritos === null ? 'inscritos ocultos' : mil(v.inscritos) + ' inscritos'}</div>
           ${destaque}
-          <div class="yi-acoes"><a href="${esc(link)}" target="_blank" rel="noopener">Abrir no YouTube</a><button data-acao="copiar" data-link="${esc(link)}">Copiar link</button><button data-acao="clonar-ideia" title="Levar o tema desta live para o Roteiro ou o Vídeo animado (a SUA versão)">💡 Clonar ideia</button></div>
+          <div class="yi-acoes"><a href="${esc(link)}" target="_blank" rel="noopener">Abrir no YouTube</a><button data-acao="copiar" data-link="${esc(link)}">Copiar link</button><button data-acao="clonar-ideia" title="Levar o tema desta live para o Roteiro ou o Vídeo animado (a SUA versão)">${ic('lightbulb')} Clonar ideia</button></div>
         </div>
       </div>`;
     }
@@ -1088,7 +1088,7 @@ const YT = (() => {
         const ci = e.target.closest('[data-acao="clonar-ideia"]');
         if (ci) { const v = ultimo?.itens.find((x) => x.id === ci.closest('.yi-card').dataset.id); if (v) CL.ideia({ ...v, live: true }); return; }
         const b = e.target.closest('[data-acao="copiar"]'); if (!b) return;
-        try { await navigator.clipboard.writeText(b.dataset.link); b.textContent = 'Copiado ✔'; setTimeout(() => (b.textContent = 'Copiar link'), 1500); } catch {}
+        try { await navigator.clipboard.writeText(b.dataset.link); b.innerHTML = 'Copiado ' + ic('check'); setTimeout(() => (b.textContent = 'Copiar link'), 1500); } catch {}
       };
     }
     return { ligar, abrir() { if (!estado?.credenciais?.apiKey) status('Cadastre a API key em Conexões para buscar lives.', true); setTimeout(() => q('#yl-q').focus(), 50); } };
@@ -1174,7 +1174,7 @@ const YT = (() => {
       m('#ya-extra').onkeydown = (e) => { if (e.key === 'Enter') gerar(); };
       m('#ya-fechar').onclick = fechar;
       m('#ya-de-novo').onclick = () => { texto = ''; m('#ya-resultado').classList.add('escondido'); abrir(); };
-      m('#ya-copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto); m('#ya-copiar').textContent = 'Copiado ✔'; setTimeout(() => (m('#ya-copiar').textContent = 'Copiar'), 1500); } catch {} };
+      m('#ya-copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto); m('#ya-copiar').innerHTML = 'Copiado ' + ic('check'); setTimeout(() => (m('#ya-copiar').textContent = 'Copiar'), 1500); } catch {} };
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !janela().classList.contains('escondido')) fechar(); });
       q('#ypn-analise').onclick = abrir;
     }
@@ -1246,7 +1246,7 @@ const YT = (() => {
           body: JSON.stringify({ link, titulo: v.titulo, canal: v.canal, ate: longo ? 120 : null, modelo: typeof MODELO === 'string' ? MODELO : '' }) });
         const d = await r.json().catch(() => ({}));
         if (!r.ok) throw new Error(d.erro || (r.status === 404 ? 'O programa aberto é de uma versão anterior. Feche a janela, espere uns 30 segundos e abra de novo.' : 'Não consegui começar o download.'));
-      } finally { if (botao) { botao.disabled = false; botao.textContent = '🧬 Clonar estilo'; } }
+      } finally { if (botao) { botao.disabled = false; botao.innerHTML = ic('dna') + ' Clonar estilo'; } }
       irPara('biblioteca');
     }
     return { ideia, estilo, ligar };
@@ -1307,7 +1307,7 @@ const YT = (() => {
       m('#yp-gerar').onclick = gerar;
       m('#yp-extra').onkeydown = (e) => { if (e.key === 'Enter') gerar(); };
       m('#yp-fechar').onclick = fechar;
-      m('#yp-copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto); m('#yp-copiar').textContent = 'Copiado ✔'; setTimeout(() => (m('#yp-copiar').textContent = 'Copiar'), 1500); } catch {} };
+      m('#yp-copiar').onclick = async () => { try { await navigator.clipboard.writeText(texto); m('#yp-copiar').innerHTML = 'Copiado ' + ic('check'); setTimeout(() => (m('#yp-copiar').textContent = 'Copiar'), 1500); } catch {} };
       janela().addEventListener('click', (e) => { if (e.target === janela() && !pedindo) fechar(); });
       document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !janela().classList.contains('escondido')) fechar(); });
     }

@@ -120,10 +120,10 @@ const ED = (() => {
     $e('#ed-f-fala').innerHTML = palavras().map((p, k) => `<div class="ed-pal ${p.mudou ? 'mudou' : ''} ${p.w === '' ? 'apagada' : ''} ${S.sel?.tipo === 'palavra' && S.sel.i === k ? 'sel' : ''}" data-k="${k}" style="left:${p.t0 * pps}px;width:${Math.max(4, (p.t1 - p.t0) * pps - 1)}px" title="${esc(p.w)}">${pps >= 35 ? esc(p.w || '∅') : ''}</div>`).join('');
     // textos
     $e('#ed-f-textos').innerHTML = S.carimbos.map((c, k) => `<div class="ed-car ${S.sel?.tipo === 'carimbo' && S.sel.i === k ? 'sel' : ''}" data-k="${k}" style="left:${c.t * pps}px;width:${Math.max(10, (fimCarimbo(c) - c.t) * pps)}px;--c:${CORES[c.cor || 'branco']}">
-      <span>${c.zoom ? '🔍 ' : ''}${c.som ? '🔊 ' : ''}${esc(String(c.txt).replace(/\|/g, ' '))}</span><i class="ed-alca" data-alca="${k}"></i></div>`).join('');
+      <span>${c.zoom ? ic('search') + ' ' : ''}${c.som ? ic('volume-2') + ' ' : ''}${esc(String(c.txt).replace(/\|/g, ' '))}</span><i class="ed-alca" data-alca="${k}"></i></div>`).join('');
     // cortes
     const sel = S.marca && S.marca[1] > S.marca[0] ? `<div class="ed-marca" style="left:${S.marca[0] * pps}px;width:${(S.marca[1] - S.marca[0]) * pps}px"></div>` : S.marca ? `<div class="ed-marca-in" style="left:${S.marca[0] * pps}px"></div>` : '';
-    $e('#ed-f-cortes').innerHTML = S.cortes.map(([a, b], k) => `<div class="ed-corte ${S.sel?.tipo === 'corte' && S.sel.i === k ? 'sel' : ''}" data-k="${k}" style="left:${a * pps}px;width:${Math.max(4, (b - a) * pps)}px">✂ ${(b - a).toFixed(1)} s</div>`).join('') + sel;
+    $e('#ed-f-cortes').innerHTML = S.cortes.map(([a, b], k) => `<div class="ed-corte ${S.sel?.tipo === 'corte' && S.sel.i === k ? 'sel' : ''}" data-k="${k}" style="left:${a * pps}px;width:${Math.max(4, (b - a) * pps)}px">${ic('scissors')} ${(b - a).toFixed(1)} s</div>`).join('') + sel;
   }
   // ---------- painel do item escolhido ----------
   function painel() {
@@ -160,7 +160,7 @@ const ED = (() => {
         ${E.editavel ? '' : '<p class="dica">Este vídeo foi feito antes do editor: aplique uma vez (qualquer mudança) para poder trocar palavras.</p>'}
         <div class="ed-botoes"><button class="botao" id="ed-p-ok" ${E.editavel ? '' : 'disabled'}>Trocar</button><button class="botao fantasma" id="ed-p-apagar" ${E.editavel ? '' : 'disabled'}>Tirar da legenda</button>
         ${S.correcoes[w.i] !== undefined ? '<button class="botao fantasma" id="ed-p-volta">Voltar ao original</button>' : ''}</div>
-        <p class="dica">Só muda o texto da legenda (o som continua). Para tirar a fala, use ✂ Cortar.</p>`;
+        <p class="dica">Só muda o texto da legenda (o som continua). Para tirar a fala, use ${ic('scissors')} Cortar.</p>`;
       const troca = (txt) => { guardar(); S.correcoes[w.i] = txt; cacheBlocos = null; tudo(false); };
       $e('#ed-p-ok') && ($e('#ed-p-ok').onclick = () => troca($e('#ed-p-w').value.trim()));
       $e('#ed-p-w').onkeydown = (e) => { if (e.key === 'Enter') troca(e.target.value.trim()); e.stopPropagation(); };
@@ -235,7 +235,7 @@ const ED = (() => {
     E.job = j; rodape();
     if (j.rodando) { $e('#ed-status').innerHTML = `<span class="girando"></span> ${esc(j.etapa)}…`; $e('#ed-aplicar').disabled = true; timerJob = setTimeout(acompanhar, 1500); return; }
     if (j.erro) { try { await carregar(); } catch {} $e('#ed-status').innerHTML = `<span style="color:var(--vermelho)">Não deu: ${esc(j.erro)}</span>`; return; }
-    if (j.pronto) { await carregar(); $e('#ed-status').innerHTML = `✔ Vídeo gerado. <a href="#" id="ed-ver">▶ Ver o vídeo pronto</a>`; $e('#ed-ver').onclick = (e) => { e.preventDefault(); fechar(true); assistir(id, E.horizontal ? 'horizontal' : 'vertical'); }; }
+    if (j.pronto) { await carregar(); $e('#ed-status').innerHTML = `${ic('check')} Vídeo gerado. <a href="#" id="ed-ver">${ic('play')} Ver o vídeo pronto</a>`; $e('#ed-ver').onclick = (e) => { e.preventDefault(); fechar(true); assistir(id, E.horizontal ? 'horizontal' : 'vertical'); }; }
   }
   async function carregar() {
     const r = await fetch(`/api/projetos/${id}/editor`); const d = await r.json();

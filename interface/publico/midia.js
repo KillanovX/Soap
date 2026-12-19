@@ -52,9 +52,9 @@ const BM = (() => {
       try {
         const r = await fetch('/api/midia/baixar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ projeto, banco: x.banco, id: x.id }) });
         const d = await lerJson(r); if (!r.ok) throw new Error(d.erro);
-        bt.innerHTML = '✔ Baixado'; bt.title = d.arquivo; if (!projetoFixo) localStorage.setItem('bm-projeto', projeto);
+        bt.innerHTML = `${ic('check')} Baixado`; bt.title = d.arquivo; if (!projetoFixo) localStorage.setItem('bm-projeto', projeto);
         if (janela?.aoEscolher) { const f = janela.aoEscolher; fecharJanela(); f(d.arquivo); }
-      } catch (err) { bt.disabled = false; bt.textContent = janela ? 'Usar nesta cena' : '⬇ Baixar'; alert('Não deu: ' + err.message); }
+      } catch (err) { bt.disabled = false; bt.innerHTML = janela ? 'Usar nesta cena' : `${ic('download')} Baixar`; alert('Não deu: ' + err.message); }
     };
     if (busca) ir();
   }
@@ -65,7 +65,7 @@ const BM = (() => {
         <small>${b.tipos.includes('video') ? 'Fotos e vídeos' : 'Só fotos'} · ${esc(b.licenca)}</small>
         ${b.precisaChave ? `<p class="dica" style="margin:6px 0">${esc(b.comoPegar)}</p>
           <div class="bm-chave-linha"><input class="campo" type="password" autocomplete="off" placeholder="${b.chaveFim ? 'cadastrada (' + b.chaveFim + ') — cole outra para trocar' : 'cole a chave aqui'}" data-chave="${b.id}">
-          <button class="botao" data-salvar="${b.id}">Testar e salvar</button>${b.chaveFim ? `<button class="botao fantasma" data-apagar="${b.id}" title="Apagar a chave">🗑</button>` : ''}</div>
+          <button class="botao" data-salvar="${b.id}">Testar e salvar</button>${b.chaveFim ? `<button class="botao fantasma" data-apagar="${b.id}" title="Apagar a chave">${ic('trash-2')}</button>` : ''}</div>
           <a href="${esc(b.site)}" target="_blank" rel="noopener noreferrer">Abrir o site para pegar a chave ↗</a>` : '<p class="dica" style="margin:6px 0">Não precisa de chave. As licenças variam (Creative Commons): o crédito vai junto no creditos.txt.</p>'}
       </div>`).join('');
     raiz.onclick = async (e) => {

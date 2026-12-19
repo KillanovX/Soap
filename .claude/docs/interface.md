@@ -23,12 +23,9 @@
   previa/cortes; vídeos, áudios, imagens, .ass/.log/.f32) + envios `.parcial` com mais de 6 h. Fica sempre: .json/.txt/.srt,
   fundo*, enxuto*, o que o edicao.json/pedido.json citar ("trabalho/x"), pastas fora da lista e o projeto ocupado ou mexido há
   menos de 20 min. Arquivo novo de trabalho que NÃO se refaz → pôr nas exceções do `limpeza.mjs`.
-- `interface\servidor.mjs` (servidor/API) e `interface\publico\index.html` (tela). Cores da logo:
-  verde **#22F23C** e preto; a logo é o `interface\logo.jpg` (o servidor aceita `logo.png/.jpg/.jpeg/.webp` em `interface\` ou na raiz).
-- Visual: **`interface\publico\tema.css`** (carregado por último; só refina as classes que já existem: vidro, brilho, rolagem
-  personalizada, animações leves que desligam com "reduzir movimento") + **`tema.js`** (menu recolhível em ícones, lembrado no
-  navegador; dica dos ícones; item ativo visível; paleta **Ctrl+K** "Ir para…" com todas as telas e abas do YouTube).
-  Menu lateral: logo e "Ir para…" fixos em cima, `#lateral-nav` com rolagem própria, "Modelo do Claude" sempre visível embaixo.
+- `interface\servidor.mjs` (servidor/API) e `interface\publico\index.html` (tela).
+- Visual: **`DESIGN.md`** na raiz + **`interface\publico\design-tokens.css`** (tokens Prisma `css-vars`) + **`interface\publico\tema.css`** (carregado por último: tema padrão **Prisma Claro** com cartões brancos, CTAs pretos em pílula `9999px`, `Sora` 500 + `Inter` 380/500/600 e acento Prism contido; alternável para **Escuro Clássico** em **Configurações**, salvo em `localStorage['volktra-tema']`) + **`tema.js`** (toggle de tema, menu recolhível em ícones, dica dos ícones, item ativo visível, paleta **Ctrl+K** "Ir para…") + **`lucide-icons.js`** (ícones SVG Lucide no lugar de emojis). Palcos de mídia/vídeo, timeline e prévias de legenda/estilo permanecem escuros em ambos os temas para preservar contraste.
+  Menu lateral: wordmark VolktraEditor (`Sora` + Prism) e "Ir para…" fixos em cima, `#lateral-nav` com rolagem própria, "Conta de IA / Modelo / Esforço" sempre visíveis embaixo.
   **Nunca pôr etiqueta "NOVO"/"novo"** em itens do menu, cartões ou botões. Item novo do menu vai dentro do `#lateral-nav` (e um apelido de busca em `APELIDOS` no tema.js). A lateral usa `overflow: clip`
   (com `hidden`, `scrollIntoView` rolava a lateral inteira e escondia a logo).
 - Layout: as telas ocupam a largura toda da área principal (sem largura máxima nem centralização). Os blocos dos formulários

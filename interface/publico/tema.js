@@ -1,20 +1,58 @@
-// VolktraEditor — comportamento do tema: menu recolhível (lembrado no navegador), dica dos ícones no menu recolhido,
-// item ativo sempre visível no menu e a paleta "Ir para…" (Ctrl+K). Carregado por último (usa $, $$, irPara, YT).
+// VolktraEditor — comportamento do tema: alternância Prisma Claro / Escuro Clássico (salvo no navegador),
+// menu recolhível, dica dos ícones, item ativo sempre visível e paleta "Ir para…" (Ctrl+K). Carregado por último.
 (() => {
   const corpo = document.body;
-  const sem = (t) => String(t).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
+  const raiz = document.documentElement;
+  const sem = (t) => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+  /* ---------- tema: Prisma Claro (padrão) x Escuro Clássico ---------- */
+  const temaAtual = () => (raiz.dataset.tema === 'escuro' ? 'escuro' : 'prisma');
+  function sincronizarUiTema() {
+    const t = temaAtual();
+    $$('.cfg-tema-card[data-tema-op]').forEach((c) => c.classList.toggle('sel', c.dataset.temaOp === t));
+    const sw = $('#cfg-tema-escuro');
+    if (sw) sw.checked = t === 'escuro';
+    const rot = $('#cfg-tema-atual-rot');
+    if (rot) rot.textContent = t === 'escuro' ? 'Escuro Clássico' : 'Prisma (Claro)';
+  }
+  function definirTema(novo) {
+    const val = novo === 'escuro' ? 'escuro' : 'prisma';
+    raiz.dataset.tema = val;
+    try { localStorage.setItem('volktra-tema', val); } catch {}
+    sincronizarUiTema();
+  }
+  function alternarTema() { definirTema(temaAtual() === 'escuro' ? 'prisma' : 'escuro'); }
+  window.VOLKTRA_TEMA = { atual: temaAtual, definir: definirTema, alternar: alternarTema };
+
+  try {
+    const salvo = localStorage.getItem('volktra-tema');
+    definirTema(salvo === 'escuro' ? 'escuro' : 'prisma');
+  } catch { definirTema('prisma'); }
+
+  $$('.cfg-tema-card[data-tema-op]').forEach((c) => {
+    c.onclick = () => definirTema(c.dataset.temaOp);
+  });
+  const swTema = $('#cfg-tema-escuro');
+  if (swTema) swTema.onchange = () => definirTema(swTema.checked ? 'escuro' : 'prisma');
 
   /* ---------- menu recolhido (só ícones) ---------- */
   const ehMini = () => corpo.classList.contains('menu-mini');
   const botaoRecolher = $('#lateral-recolher');
-  const marcarRecolher = () => { botaoRecolher.title = ehMini() ? 'Abrir o menu' : 'Recolher o menu (só ícones)'; };
+  const swMini = $('#cfg-menu-mini');
+  const marcarRecolher = () => {
+    if (botaoRecolher) botaoRecolher.title = ehMini() ? 'Abrir o menu' : 'Recolher o menu (só ícones)';
+    if (swMini) swMini.checked = ehMini();
+  };
   try { if (localStorage.getItem('volktra-menu-mini') === '1') corpo.classList.add('menu-mini'); } catch {}
   marcarRecolher();
-  botaoRecolher.onclick = () => {
-    corpo.classList.toggle('menu-mini');
+  function aplicarMini(ativo) {
+    corpo.classList.toggle('menu-mini', !!ativo);
     try { localStorage.setItem('volktra-menu-mini', ehMini() ? '1' : '0'); } catch {}
-    marcarRecolher(); dica.classList.add('escondido');
-  };
+    marcarRecolher();
+    dica.classList.add('escondido');
+  }
+  if (botaoRecolher) botaoRecolher.onclick = () => aplicarMini(!ehMini());
+  if (swMini) swMini.onchange = () => aplicarMini(swMini.checked);
 
   /* ---------- nome limpo de cada item (sem "NOVO" e contadores) + dica no menu recolhido ---------- */
   const dica = document.createElement('div');
@@ -41,7 +79,7 @@
   const irOriginal = irPara;
   irPara = function (tela) { // eslint-disable-line no-global-assign
     irOriginal(tela);
-    // rola só o menu (scrollIntoView rolaria também a página, que não tem rolagem própria)
+    if (tela === 'config') { sincronizarUiTema(); marcarRecolher(); }
     const nav = $('#lateral-nav'), it = $('.menu-item.ativo');
     if (nav && it) { const t = it.offsetTop - nav.offsetTop, b = t + it.offsetHeight; if (t < nav.scrollTop) nav.scrollTo({ top: t - 30, behavior: 'smooth' }); else if (b > nav.scrollTop + nav.clientHeight) nav.scrollTo({ top: b - nav.clientHeight + 30, behavior: 'smooth' }); }
   };
@@ -49,14 +87,13 @@
   /* ---------- janela do programa (aberto pelo atalho: ?janela=1) ---------- */
   if (new URLSearchParams(location.search).has('janela')) {
     const SES = document.querySelector('meta[name="volktra-sessao"]')?.content || '';
-    // "estou aberta": o programa fecha sozinho quando a janela fecha
-    // se o programa fechou (a janela ficou aberta sozinha), avisa em vez de mostrar telas e vídeos vazios
     let falhas = 0, caixa = null;
     const fechado = (sim) => {
       if (sim && !caixa) {
         caixa = document.createElement('div');
-        caixa.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.85);color:#fff;font:600 20px/1.5 system-ui,sans-serif;text-align:center;padding:40px';
-        caixa.innerHTML = '<div>⚠ O VolktraEditor foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:#22F23C">Feche esta janela e abra de novo pelo atalho VolktraEditor.</span></div>';
+        caixa.style.cssText = 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:rgba(21,21,21,.88);color:#fff;font:500 18px/1.55 Inter,system-ui,sans-serif;text-align:center;padding:40px';
+        const alertaIc = typeof lucideIcon === 'function' ? lucideIcon('alert-triangle') : '';
+        caixa.innerHTML = `<div style="max-width:480px"><div style="margin-bottom:12px;color:#eaa700;font-size:28px">${alertaIc}</div>O VolktraEditor foi fechado e esta janela ficou aberta sozinha.<br>Por isso os vídeos não aparecem.<br><br><span style="color:#01d7e4">Feche esta janela e abra de novo pelo atalho VolktraEditor.</span></div>`;
         document.body.appendChild(caixa);
       } else if (!sim && caixa) { caixa.remove(); caixa = null; location.reload(); }
     };
@@ -66,7 +103,6 @@
     sinal(); setInterval(sinal, 4000);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) sinal(); });
     addEventListener('pagehide', () => navigator.sendBeacon('/api/janela/saiu'));
-    // links de fora (passo a passo do Google, da Meta...) abrem no navegador do usuário, onde ele já está logado
     document.addEventListener('click', (e) => {
       const a = e.target.closest('a[href]'); if (!a || e.defaultPrevented) return;
       let u; try { u = new URL(a.getAttribute('href'), location.href); } catch { return; }
@@ -84,6 +120,7 @@
     fontes: 'letras tipografia', sons: 'audio musica musicas efeitos sonoros trilha biblioteca de audio importar som whoosh', transicoes: 'efeitos troca de cena', biblioteca: 'estilo importar exemplo', estilos: 'biblioteca de estilos molde ajustar ajuste variacao modelo',
     roteiro: 'texto ideia script', animado: 'do zero motion explicativo 3d', carrossel: 'instagram post slides imagens feed stories',
     thumb: 'thumbnail capa miniatura youtube imagem', marca: 'brand kit logo cores identidade vinheta abertura encerramento', youtube: 'canal metricas upload seo comentarios',
+    config: 'configuracoes tema prisma claro escuro dark light aparencia preferencias menu',
     atualizacao: 'atualizar versao nova update programa baixar',
     ia: 'contas ia antigravity gemini claude fallback cota limite login oauth',
     midia: 'fotos videos imagens b-roll broll banco de imagens pexels pixabay stock livre direitos',
@@ -94,7 +131,8 @@
   const destinos = [
     ...itens.map((i) => ({ ...i, busca: sem(`${i.nome} ${i.grupo} ${APELIDOS[i.tela] || ''}`), ir: () => irPara(i.tela) })),
     ...ABAS_YT.map(([aba, nome]) => ({ nome: `YouTube › ${nome}`, grupo: 'Canais', icone: iconeYt, busca: sem(`youtube ${nome} ${aba}`), ir: () => { irPara('youtube'); setTimeout(() => YT.irAba(aba), 50); } })),
-    { nome: 'Recolher / abrir o menu', grupo: 'Tela', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>', busca: 'menu recolher abrir lateral', ir: () => botaoRecolher.click() },
+    { nome: 'Alternar tema (Prisma Claro / Escuro)', grupo: 'Aparência', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/></svg>', busca: 'tema claro escuro prisma dark light modo aparencia', ir: alternarTema },
+    { nome: 'Recolher / abrir o menu', grupo: 'Tela', icone: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h16"/></svg>', busca: 'menu recolher abrir lateral', ir: () => botaoRecolher?.click() },
   ];
   const caixa = $('#paleta-cmd'), txt = $('#paleta-txt'), lista = $('#paleta-lista');
   let achados = [], sel = 0;
@@ -112,6 +150,8 @@
   function fechar() { caixa.classList.add('escondido'); }
   function ir(i) { const d = achados[i]; if (!d) return; fechar(); d.ir(); }
   $('#abrir-paleta').onclick = abrir;
+  const btnPaletaCfg = $('#cfg-abrir-paleta');
+  if (btnPaletaCfg) btnPaletaCfg.onclick = abrir;
   txt.addEventListener('input', () => { sel = 0; desenhar(); });
   txt.addEventListener('keydown', (e) => {
     if (e.key === 'ArrowDown') { e.preventDefault(); sel = (sel + 1) % Math.max(1, achados.length); desenhar(); }

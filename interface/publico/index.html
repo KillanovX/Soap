@@ -6,13 +6,17 @@
 <title>VolktraEditor</title>
 <link rel="icon" href="/icone">
 <meta name="volktra-sessao" content="__VOLKTRA_SESSAO__">
+<script>try{document.documentElement.dataset.tema=localStorage.getItem('volktra-tema')==='escuro'?'escuro':'prisma';}catch{document.documentElement.dataset.tema='prisma';}</script>
+<link rel="stylesheet" href="/design-tokens.css">
 <link rel="stylesheet" href="/youtube.css">
 <link rel="stylesheet" href="/ferramentas.css">
 <link rel="stylesheet" href="/editor.css">
 <link rel="stylesheet" href="/midia.css">
 <link rel="stylesheet" href="/ia-contas.css">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Sora:wght@400;500;600&family=Exo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
+<script src="/lucide-icons.js"></script>
 <style>
   :root {
     --verde: #22F23C;
@@ -500,7 +504,16 @@
 
 <aside class="lateral">
   <div class="lateral-topo">
-    <div class="logo" role="img" aria-label="VolktraEditor"></div>
+    <div class="logo logo-prisma" role="img" aria-label="VolktraEditor">
+      <span class="logo-marca" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none">
+          <path d="M5 6.5 14 22.5 23 6.5" stroke="#01d7e4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M8.8 6.5 14 15.8 19.2 6.5" stroke="#eaa700" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12.2 6.5 14 9.7 15.8 6.5" stroke="#f34a60" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="logo-nome">Volktra<span>Editor</span></span>
+    </div>
     <button class="lateral-recolher" id="lateral-recolher" title="Recolher o menu (só ícones)" aria-label="Recolher o menu">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
     </button>
@@ -606,6 +619,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0-6 6v3a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3V9a6 6 0 0 0-6-6z"/><path d="M9 15v3a3 3 0 0 0 6 0v-3"/><circle cx="9.5" cy="9.5" r="1"/><circle cx="14.5" cy="9.5" r="1"/></svg>
     Contas de IA
   </button>
+  <button class="menu-item" data-tela="config">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+    Configurações
+  </button>
   <button class="menu-item" data-tela="atualizacao">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v5l3 2"/></svg>
     Atualizações
@@ -683,12 +700,12 @@
       </div>
 
       <div class="bloco largo" id="n-bloco-recorte">
-        <h2>✂ Recortar uma área do vídeo <span class="opcional">opcional</span></h2>
+        <h2><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg> Recortar uma área do vídeo <span class="opcional">opcional</span></h2>
         <p class="dica">Usa só uma parte da tela — a webcam de uma gravação, um pedaço do jogo, uma pessoa, um produto — e a edição (legenda, textos que pulam, zoom) vai por cima da área recortada. Vale para todos os vídeos anexados.</p>
         <label class="ig-check"><input type="checkbox" id="n-recorte-usar"> Usar só uma área do vídeo</label>
         <div class="c-editor escondido" id="n-recorte-editor">
           <div class="c-marcar-col">
-            <div class="rotulo">Marque a <b style="color:#22F23C">área</b> — arraste para mover, puxe o canto para mudar o tamanho</div>
+            <div class="rotulo">Marque a <b style="color:var(--verde)">área</b> — arraste para mover, puxe o canto para mudar o tamanho</div>
             <div class="c-marcar" id="n-marcar">
               <video id="n-quadro" muted playsinline preload="auto"></video>
               <div class="c-ret cam" id="n-ret"><span>ÁREA</span><i></i></div>
@@ -711,7 +728,7 @@
       </div>
 
       <div class="bloco largo" id="n-bloco-pessoa">
-        <h2>🎭 Pessoa na câmera <span class="opcional">opcional</span></h2>
+        <h2><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 11h.01"/><path d="M14 6h.01"/><path d="M18 6h.01"/><path d="M6.5 13.1h.01"/><path d="M22 5c0 9-4 12-6 12s-6-3-6-12c0-2 2-3 6-3s6 1 6 3"/><path d="M17.4 9.9c-.8.8-2 .8-2.8 0"/><path d="M10.1 7.1C9 7.2 7.7 7.7 6 8.6c-3.5 2-4.7 3.9-3.7 5.6 4.5 7.8 9.5 8.4 11.2 7.4.9-.5 1.9-2.1 1.9-4.7"/><path d="M9.1 16.5c.3-1.1 1.4-1.7 2.4-1.4"/></svg> Pessoa na câmera <span class="opcional">opcional</span></h2>
         <p class="dica">Para vídeo de webcam / pessoa falando: troca o fundo atrás da pessoa e esconde o rosto. Roda no seu computador antes da edição (vídeo de 1 min ≈ 1 a 2 min), sem IA paga. Combina com o recorte acima.</p>
         <div class="linha-2">
           <div><div class="rotulo">Trocar o fundo</div>
@@ -722,7 +739,7 @@
       </div>
 
       <div class="bloco largo" id="n-bloco-webcam">
-        <h2>🎥 Webcam por cima <span class="opcional">opcional</span></h2>
+        <h2><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Webcam por cima <span class="opcional">opcional</span></h2>
         <p class="dica">Um quadrinho com você no canto do vídeo. Anexe a gravação da webcam inteira (acompanha o vídeo, no mesmo tempo) ou só um clipe curto (ex.: 30 s) que fica repetindo do começo ao fim, para parecer uma webcam ao vivo.</p>
         <div id="n-webcam"></div>
       </div>
@@ -825,16 +842,16 @@
           <h2><span class="num">2</span> Vídeo longo</h2>
           <p class="dica">Pode ser horizontal: cada corte vira 9:16. Live com webcam? Escolha o layout no passo 3.</p>
           <div class="th-origens c-origens" id="c-origem">
-            <button class="th-origem sel" data-v="arquivo"><b>📁 Arquivo do computador</b><span>o vídeo/VOD que você já tem</span></button>
-            <button class="th-origem" data-v="link"><b>🔗 Link</b><span>YouTube, Twitch, Kick e outros</span></button>
-            <button class="th-origem" data-v="baixados"><b>📥 Já baixados</b><span>vídeos que você já baixou pelo link</span></button>
+            <button class="th-origem sel" data-v="arquivo"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg> Arquivo do computador</b><span>o vídeo/VOD que você já tem</span></button>
+            <button class="th-origem" data-v="link"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg> Link</b><span>YouTube, Twitch, Kick e outros</span></button>
+            <button class="th-origem" data-v="baixados"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg> Já baixados</b><span>vídeos que você já baixou pelo link</span></button>
           </div>
           <div id="c-src-baixados" class="escondido" style="margin-top:12px">
             <div class="c-baixados" id="c-baixados"></div>
             <p class="dica" style="margin:8px 0 0">Usa o mesmo arquivo (não baixa de novo). Se a fala já foi reconhecida, também não precisa reconhecer de novo.</p>
           </div>
-          <label class="ig-check" id="c-revisar-op" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> ✂ Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar o Claude)</small></label>
-          <label class="ig-check escondido" id="c-chat-op" title="Momentos em que o chat explodiu (risadas, CLIPA, Super Chat) viram sinal forte de corte bom"><input type="checkbox" id="c-chat" checked> 💬 Usar o chat da live para achar os melhores momentos <small style="color:var(--texto-3)">(YouTube e Twitch ao vivo)</small></label>
+          <label class="ig-check" id="c-revisar-op" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera (ajuste não gasta Claude)"><input type="checkbox" id="c-revisar" checked> <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg> Revisar os cortes antes de gerar <small style="color:var(--texto-3)">(recomendado: ajuste começo e fim sem esperar o Claude)</small></label>
+          <label class="ig-check escondido" id="c-chat-op" title="Momentos em que o chat explodiu (risadas, CLIPA, Super Chat) viram sinal forte de corte bom"><input type="checkbox" id="c-chat" checked> <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg> Usar o chat da live para achar os melhores momentos <small style="color:var(--texto-3)">(YouTube e Twitch ao vivo)</small></label>
           <div id="c-src-arquivo" style="margin-top:12px">
           <div class="soltar" id="c-soltar">
             <svg style="width:38px;height:38px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4"/><path d="m6 10 6-6 6 6"/><path d="M4 20h16"/></svg>
@@ -861,12 +878,12 @@
               <div class="rotulo">Fazer os cortes</div>
               <div class="atalhos unico" id="c-aovivo-freq" style="margin-top:0"><button class="chip sel" data-v="30">A cada 30 min</button><button class="chip" data-v="60">A cada 1 hora</button><button class="chip" data-v="0">Só quando eu pedir</button><button class="chip" data-v="fim">Quando a live acabar</button></div>
               <div class="c-baixar-linha">
-                <button class="botao" id="c-aovivo-comecar">🔴 Começar a gravar</button>
+                <button class="botao" id="c-aovivo-comecar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></svg> Começar a gravar</button>
                 <button class="botao fantasma escondido" id="c-aovivo-parar">Parar de gravar</button>
                 <div class="c-progresso escondido" id="c-aovivo-prog"><span id="c-aovivo-txt"></span></div>
               </div>
             </div>
-            <div class="c-aviso">⚠ Use com lives e vídeos <b>seus</b> ou com permissão do dono. Repostar conteúdo de outras pessoas sem autorização pode derrubar o seu canal.</div>
+            <div class="c-aviso"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg> Use com lives e vídeos <b>seus</b> ou com permissão do dono. Repostar conteúdo de outras pessoas sem autorização pode derrubar o seu canal.</div>
             <div class="c-baixar-linha">
               <button class="botao" id="c-baixar" disabled>Baixar vídeo</button>
               <button class="botao fantasma escondido" id="c-baixar-cancelar">Cancelar</button>
@@ -885,10 +902,10 @@
             <button class="c-layout" data-v="jogo"><i class="lx lx-so"><b class="j"></b></i><span>Só o jogo</span></button>
             <button class="c-layout" data-v="cam"><i class="lx lx-so"><b class="c"></b></i><span>Só a cam</span></button>
           </div>
-          <label class="ig-check" id="c-rosto-op" style="margin-top:12px" title="Acha os rostos no vídeo e move o enquadramento junto com a pessoa; quando outra pessoa começa a falar, corta para ela. Roda no seu computador."><input type="checkbox" id="c-rosto" checked> 🙂 Seguir o rosto de quem fala <small style="color:var(--texto-3)">(conversa, podcast, vlog — sem rosto na tela, o corte fica parado no meio)</small></label>
+          <label class="ig-check" id="c-rosto-op" style="margin-top:12px" title="Acha os rostos no vídeo e move o enquadramento junto com a pessoa; quando outra pessoa começa a falar, corta para ela. Roda no seu computador."><input type="checkbox" id="c-rosto" checked> <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"/><path d="M17 3h2a2 2 0 0 1 2 2v2"/><path d="M21 17v2a2 2 0 0 1-2 2h-2"/><path d="M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01"/><path d="M15 9h.01"/></svg> Seguir o rosto de quem fala <small style="color:var(--texto-3)">(conversa, podcast, vlog — sem rosto na tela, o corte fica parado no meio)</small></label>
           <div class="c-editor escondido" id="c-editor">
             <div class="c-marcar-col">
-              <div class="rotulo">1. Marque a <b style="color:#22F23C">webcam</b> (verde) e a área do <b style="color:#4da3ff">jogo</b> (azul) — arraste para mover, puxe o canto para mudar o tamanho</div>
+              <div class="rotulo">1. Marque a <b style="color:var(--verde)">webcam</b> (verde) e a área do <b style="color:#0b66c3">jogo</b> (azul) — arraste para mover, puxe o canto para mudar o tamanho</div>
               <div class="c-marcar" id="c-marcar">
                 <video id="c-quadro" muted playsinline preload="auto"></video>
                 <div class="c-ret jogo" id="c-ret-jogo"><span>JOGO</span><i></i></div>
@@ -912,7 +929,7 @@
         <div class="bloco">
           <h2><span class="num">4</span> Quantos cortes</h2>
           <div class="atalhos unico" id="c-modo" style="margin-top:0">
-            <button class="chip sel" data-v="separados" title="Cada momento bom vira um Short">Cortes separados</button><button class="chip" data-v="melhores" title="Vários trechos do vídeo juntos num Short só">⚡ Melhores momentos</button>
+            <button class="chip sel" data-v="separados" title="Cada momento bom vira um Short">Cortes separados</button><button class="chip" data-v="melhores" title="Vários trechos do vídeo juntos num Short só"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Melhores momentos</button>
           </div>
           <div id="c-melhores" class="escondido">
           <p class="dica" style="margin:6px 0 0">O Claude pega os trechos mais fortes do vídeo inteiro e junta num Short só, com um whoosh em cada emenda.</p>
@@ -988,7 +1005,7 @@
         <div class="bloco">
           <h2><span class="num">2</span> Tipo de corte</h2>
           <div class="atalhos unico" id="ca-modo" style="margin-top:0">
-            <button class="chip sel" data-v="separados" title="Cada momento bom vira um Short">Cortes separados</button><button class="chip" data-v="melhores" title="Vários trechos do vídeo juntos num Short só">⚡ Melhores momentos</button>
+            <button class="chip sel" data-v="separados" title="Cada momento bom vira um Short">Cortes separados</button><button class="chip" data-v="melhores" title="Vários trechos do vídeo juntos num Short só"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Melhores momentos</button>
           </div>
           <p class="dica" id="ca-modo-dica" style="margin:6px 0 0">Cada momento bom do vídeo vira um Short.</p>
           <div id="ca-melhores" class="escondido">
@@ -1011,7 +1028,7 @@
             <button class="chip sel" data-v="auto">Auto (30–60 s)</button><button class="chip" data-v="30">Até 30 s</button><button class="chip" data-v="45">Até 45 s</button><button class="chip" data-v="60">Até 60 s</button><button class="chip" data-v="90">Até 90 s</button>
           </div>
           </div>
-          <label class="ig-check" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> 👀 Revisar os trechos antes de gerar</label>
+          <label class="ig-check" title="O Claude escolhe os trechos e para: você confere numa linha do tempo, ajusta e gera"><input type="checkbox" id="ca-revisar" checked> <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg> Revisar os trechos antes de gerar</label>
         </div>
         <div class="bloco">
           <h2><span class="num">3</span> Quadro em pé</h2>
@@ -1021,7 +1038,7 @@
             <img id="ca-previa-img" alt="" class="escondido">
             <div><div class="rotulo">Momento da prévia</div>
               <div class="faixa"><input type="range" id="ca-t" min="0" max="100" step="0.5" value="10"><output id="ca-t-txt">0:10</output></div>
-              <button class="botao fantasma" id="ca-ver">📷 Ver como fica em pé</button>
+              <button class="botao fantasma" id="ca-ver"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Ver como fica em pé</button>
               <p class="dica" id="ca-previa-msg" style="margin:8px 0 0">Leva uns 10 s (o motor desenha o quadro).</p></div>
           </div>
         </div>
@@ -1116,7 +1133,7 @@
       </div>
 
       <div class="bloco largo" id="t-bloco-webcam">
-        <h2>🎥 Webcam por cima <span class="opcional">opcional</span></h2>
+        <h2><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Webcam por cima <span class="opcional">opcional</span></h2>
         <p class="dica">Um quadrinho com você no canto do vídeo. Anexe a gravação da webcam inteira (acompanha o vídeo, no mesmo tempo) ou só um clipe curto (ex.: 30 s) que fica repetindo do começo ao fim, para parecer uma webcam ao vivo.</p>
         <div id="t-webcam"></div>
       </div>
@@ -1403,7 +1420,7 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
       </div>
 
       <div class="bloco largo" id="a-bloco-webcam">
-        <h2>🎥 Webcam por cima <span class="opcional">opcional</span></h2>
+        <h2><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Webcam por cima <span class="opcional">opcional</span></h2>
         <p class="dica">Um quadrinho com você no canto do vídeo. Anexe a gravação da webcam inteira (acompanha o vídeo, no mesmo tempo) ou só um clipe curto (ex.: 30 s) que fica repetindo do começo ao fim, para parecer uma webcam ao vivo.</p>
         <div id="a-webcam"></div>
       </div>
@@ -1517,17 +1534,17 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="atalhos unico" id="th-formato" style="margin:0 0 14px"><button class="chip sel" data-v="16x9">YouTube 16:9 (1280×720)</button><button class="chip" data-v="9x16">Capa 9:16 (Reels/TikTok)</button></div>
           <div class="rotulo">De onde vem a imagem</div>
           <div class="th-origens" id="th-origem">
-            <button class="th-origem sel" data-v="projeto"><b>🎬 Vídeo de um projeto</b><span>um quadro de um vídeo seu do VolktraEditor</span></button>
-            <button class="th-origem" data-v="video"><b>📁 Anexar vídeo</b><span>qualquer vídeo do computador: escolha o quadro</span></button>
-            <button class="th-origem" data-v="imagem"><b>🖼 Anexar imagem</b><span>uma foto ou print (PNG, JPG, WEBP)</span></button>
-            <button class="th-origem" data-v="fundo"><b>🎨 Fundo pronto</b><span>um fundo gerado nas suas cores; depois solte imagens e textos por cima</span></button>
+            <button class="th-origem sel" data-v="projeto"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Vídeo de um projeto</b><span>um quadro de um vídeo seu do VolktraEditor</span></button>
+            <button class="th-origem" data-v="video"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg> Anexar vídeo</b><span>qualquer vídeo do computador: escolha o quadro</span></button>
+            <button class="th-origem" data-v="imagem"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Anexar imagem</b><span>uma foto ou print (PNG, JPG, WEBP)</span></button>
+            <button class="th-origem" data-v="fundo"><b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg> Fundo pronto</b><span>um fundo gerado nas suas cores; depois solte imagens e textos por cima</span></button>
           </div>
           <div class="th-src escondido" id="th-src-fundo">
             <div class="th-fundos" id="th-fundos"></div>
             <div class="leg-cores" style="margin-top:10px">
               <label class="cor-campo"><input type="color" id="th-fundo-c1" value="#22F23C"> Cor principal</label>
               <label class="cor-campo"><input type="color" id="th-fundo-c2" value="#050805"> Cor do fundo</label>
-              <button class="chip" id="th-fundo-variar" title="Mesmo fundo, outro desenho (posição das luzes, linhas e formas)">🎲 Variar</button>
+              <button class="chip" id="th-fundo-variar" title="Mesmo fundo, outro desenho (posição das luzes, linhas e formas)"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg> Variar</button>
             </div>
           </div>
           <div class="th-src" id="th-src-projeto">
@@ -1551,16 +1568,16 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
               <button class="chip" id="th-avanca" title="Próximo quadro">▶</button><button class="chip" id="th-avanca1s" title="1 segundo para frente">⏩</button>
             </div>
             <div class="th-motor escondido" id="th-motor">
-              <div class="rotulo">📸 Foto do motor <span class="opcional">vídeo animado</span></div>
+              <div class="rotulo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Foto do motor <span class="opcional">vídeo animado</span></div>
               <p class="dica" style="margin:0 0 8px">O motor desenha este quadro de novo, limpo: sem legenda e sem os textos por cima, no tamanho cheio.</p>
               <div class="linha-2">
                 <div><div class="rotulo">Expressão do personagem</div>
-                  <select class="campo" id="th-motor-expr"><option value="">Como está no vídeo</option><option value="assustado">😱 Assustado</option><option value="feliz">😄 Feliz</option><option value="bravo">😠 Bravo</option><option value="decidido">😤 Decidido</option><option value="preocupado">😟 Preocupado</option><option value="cansado">😩 Cansado</option></select></div>
+                  <select class="campo" id="th-motor-expr"><option value="">Como está no vídeo</option><option value="assustado">Assustado</option><option value="feliz">Feliz</option><option value="bravo">Bravo</option><option value="decidido">Decidido</option><option value="preocupado">Preocupado</option><option value="cansado">Cansado</option></select></div>
                 <div><div class="rotulo">Aproximar</div><div class="faixa"><input type="range" id="th-motor-zoom" min="1" max="2.5" step="0.1" value="1"><output id="th-motor-zoom-txt">1,0×</output></div></div>
               </div>
-              <label class="ig-check"><input type="checkbox" id="th-motor-olhar"> 👀 Olhando para a câmera</label>
+              <label class="ig-check"><input type="checkbox" id="th-motor-olhar"> <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg> Olhando para a câmera</label>
               <label class="ig-check"><input type="checkbox" id="th-motor-textos"> Manter os textos do vídeo (placa, contador…)</label>
-              <div class="acoes" style="justify-content:flex-start;margin-top:8px"><button class="botao fantasma" id="th-motor-ir">📸 Desenhar este quadro</button><span class="dica" id="th-motor-msg" style="margin:0"></span></div>
+              <div class="acoes" style="justify-content:flex-start;margin-top:8px"><button class="botao fantasma" id="th-motor-ir"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg> Desenhar este quadro</button><span class="dica" id="th-motor-msg" style="margin:0"></span></div>
               <p class="dica" style="margin:6px 0 0">Expressão e olhar valem para o personagem de blocos.</p>
             </div>
           </div>
@@ -1581,9 +1598,9 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <h2><span class="num">3</span> Efeitos</h2>
           <div class="rotulo">Estilos prontos <small style="color:var(--texto-3);font-weight:500">(um clique ajusta tudo; depois dá para mexer)</small></div>
           <div class="th-presets" id="th-presets">
-            <button class="chip" data-v="explosivo">💥 Explosivo</button><button class="chip" data-v="misterio">🕵 Mistério</button><button class="chip" data-v="tech">🤖 Tech</button>
-            <button class="chip" data-v="cinema">🎬 Cinema</button><button class="chip" data-v="choque">😱 Choque</button><button class="chip" data-v="limpo">○ Sem efeitos</button>
-            <button class="chip" id="th-sorte" title="Sorteia modelo, estilo do texto e efeitos">🎲 Surpreenda-me</button>
+            <button class="chip" data-v="explosivo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg> Explosivo</button><button class="chip" data-v="misterio"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg> Mistério</button><button class="chip" data-v="tech"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="10" x="3" y="11" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" x2="8" y1="16" y2="16"/><line x1="16" x2="16" y1="16" y2="16"/></svg> Tech</button>
+            <button class="chip" data-v="cinema"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Cinema</button><button class="chip" data-v="choque"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></svg> Choque</button><button class="chip" data-v="limpo">○ Sem efeitos</button>
+            <button class="chip" id="th-sorte" title="Sorteia modelo, estilo do texto e efeitos"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="12" height="12" x="2" y="10" rx="2" ry="2"/><path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6"/><path d="M6 18h.01"/><path d="M10 14h.01"/><path d="M15 6h.01"/><path d="M18 9h.01"/></svg> Surpreenda-me</button>
           </div>
           <div class="rotulo" style="margin-top:14px">Look da imagem</div>
           <div class="atalhos unico th-looks" id="th-look" style="margin-top:0">
@@ -1598,21 +1615,21 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
           <div class="rotulo" style="margin-top:14px">Luzes e moldura</div>
           <div class="atalhos multi" id="th-fx" style="margin-top:0">
-            <button class="chip" data-v="raios">☀ Raios de luz</button><button class="chip" data-v="luz">🔦 Luz colorida</button><button class="chip" data-v="brilhoTras">✴ Brilho atrás</button><button class="chip" data-v="borda">▣ Borda</button>
+            <button class="chip" data-v="raios"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Raios de luz</button><button class="chip" data-v="luz"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6c0 2-2 2-2 4v10a2 2 0 0 1-2 2h-4a2 2 0 0 1-2-2V10c0-2-2-2-2-4V2h12z"/><line x1="6" x2="18" y1="6" y2="6"/><line x1="12" x2="12" y1="12" y2="12"/></svg> Luz colorida</button><button class="chip" data-v="brilhoTras"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Brilho atrás</button><button class="chip" data-v="borda"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/></svg> Borda</button>
           </div>
           <div class="leg-cores" style="margin-top:10px"><label class="cor-campo"><input type="color" id="th-cor-fx" value="#FFE500"> Cor das luzes/borda</label></div>
           <p class="dica" style="margin:8px 0 0">Raios e brilho saem do ponto de foco (⊕) — ou de trás da imagem por cima, se tiver uma.</p>
           <div class="rotulo" style="margin-top:14px">Borrar uma parte <small style="color:var(--texto-3);font-weight:500">(rosto, placa de carro, dado pessoal)</small></div>
           <div class="th-textos" id="th-borroes"></div>
           <div class="th-camada-ajustes escondido" id="th-borrao-ajustes">
-            <div class="atalhos unico" id="th-borrao-tipo" style="margin-top:0"><button class="chip sel" data-v="desfoque">💧 Desfoque</button><button class="chip" data-v="pixel">▦ Quadradinhos</button><button class="chip" data-v="tarja">▬ Tarja preta</button></div>
+            <div class="atalhos unico" id="th-borrao-tipo" style="margin-top:0"><button class="chip sel" data-v="desfoque"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg> Desfoque</button><button class="chip" data-v="pixel">▦ Quadradinhos</button><button class="chip" data-v="tarja"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/></svg> Tarja preta</button></div>
             <div class="atalhos unico" id="th-borrao-forma" style="margin-top:8px"><button class="chip sel" data-v="oval">⬭ Oval</button><button class="chip" data-v="ret">▭ Retângulo</button></div>
             <div class="th-faixas">
               <label>Largura<input type="range" id="th-borrao-w" min="3" max="120" value="32"></label>
               <label>Altura<input type="range" id="th-borrao-h" min="3" max="120" value="42"></label>
               <label>Força<input type="range" id="th-borrao-forca" min="0" max="100" value="60"></label>
             </div>
-            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-borrao-duplicar">⧉ Duplicar</button><button class="chip" id="th-borrao-tirar">✕ Tirar este borrão</button></div>
+            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-borrao-duplicar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Duplicar</button><button class="chip" id="th-borrao-tirar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Tirar este borrão</button></div>
           </div>
           <p class="dica" style="margin:8px 0 0">Arraste o borrão em cima do rosto; puxe o canto de baixo à direita (ou use a roda do mouse) para mudar o tamanho; Delete tira. Ele borra a foto e as imagens por cima, nunca os textos.</p>
         </div>
@@ -1626,7 +1643,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
           <div id="th-livre-campos" class="escondido">
             <textarea class="campo" id="th-livre" rows="2" maxlength="80" placeholder="Texto · Enter = nova linha · *palavra* = destaque"></textarea>
-            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-livre-duplicar">⧉ Duplicar</button><button class="chip" id="th-livre-tirar">✕ Tirar este texto</button></div>
+            <div class="atalhos" style="margin-top:8px"><button class="chip" id="th-livre-duplicar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Duplicar</button><button class="chip" id="th-livre-tirar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Tirar este texto</button></div>
           </div>
           <div class="rotulo" style="margin-top:12px">Fonte</div>
           <select class="campo" id="th-fonte"></select>
@@ -1644,7 +1661,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         </div>
         <div class="bloco">
           <h2><span class="num">5</span> Extras</h2>
-          <div class="atalhos multi" id="th-extras" style="margin-top:0"><button class="chip" data-v="seta">➜ Seta</button><button class="chip" data-v="curva">↪ Seta desenhada</button><button class="chip" data-v="circulo">◯ Círculo</button><button class="chip" data-v="selo">🏷 Selo</button><button class="chip" data-v="brilho">✨ Brilho no contorno</button></div>
+          <div class="atalhos multi" id="th-extras" style="margin-top:0"><button class="chip" data-v="seta"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg> Seta</button><button class="chip" data-v="curva"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 10 20 15 15 20"/><path d="M4 4v7a4 4 0 0 0 4 4h12"/></svg> Seta desenhada</button><button class="chip" data-v="circulo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg> Círculo</button><button class="chip" data-v="selo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg> Selo</button><button class="chip" data-v="brilho"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/></svg> Brilho no contorno</button></div>
           <div class="linha-2">
             <div><div class="rotulo">Emoji</div><input class="campo" id="th-emoji" maxlength="4" placeholder="Ex.: 😱 · vazio = sem"></div>
             <div><div class="rotulo">Texto do selo</div><input class="campo" id="th-selo" maxlength="16" placeholder="Ex.: NOVO · GRÁTIS · 2027"></div>
@@ -1669,8 +1686,8 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
             <div class="atalhos" style="margin-top:8px">
               <button class="chip" id="th-camada-frente" title="Fica por cima das outras imagens">⬆ Para frente</button>
               <button class="chip" id="th-camada-tras" title="Fica por baixo das outras imagens">⬇ Para trás</button>
-              <button class="chip" id="th-camada-duplicar">⧉ Duplicar</button>
-              <button class="chip" id="th-camada-tirar">✕ Tirar imagem</button>
+              <button class="chip" id="th-camada-duplicar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg> Duplicar</button>
+              <button class="chip" id="th-camada-tirar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg> Tirar imagem</button>
             </div>
           </div>
         </div>
@@ -1867,7 +1884,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     </div>
 
     <div class="bloco escondido" id="v-resultado" style="margin-top:18px">
-      <h2><span class="num">✓</span> Compare: antes × depois</h2>
+      <h2><span class="num"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> Compare: antes × depois</h2>
       <p class="dica">Dê play e troque entre <b>Original</b> e <b>Aprimorada</b> sem parar o áudio (tecla espaço = play/pausa, tecla A = trocar). Clique na onda para pular para um ponto.</p>
       <div class="ab">
         <div class="ab-topo">
@@ -1927,7 +1944,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="gr-guia"></div>
       <div class="gr-rolo" id="g-rolo"></div>
       <div class="gr-contagem escondido" id="g-contagem-txt">3</div>
-      <button class="botao fantasma gr-cheia" id="g-cheia" title="Tela cheia (Esc sai)">⛶</button>
+      <button class="botao fantasma gr-cheia" id="g-cheia" title="Tela cheia (Esc sai)"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg></button>
     </div>
     <div class="gr-controles">
       <button class="gr-rec" id="g-rec" title="Gravar / parar (R)"><i></i></button>
@@ -1939,7 +1956,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <span class="gr-tempo" id="g-tempo">0:00</span>
     </div>
     <div class="bloco escondido" id="g-resultado" style="margin-top:18px">
-      <h2><span class="num">✓</span> Sua gravação</h2>
+      <h2><span class="num"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span> Sua gravação</h2>
       <audio controls id="g-audio" style="width:100%;margin:10px 0 14px"></audio>
       <div class="acoes" style="justify-content:flex-start">
         <button class="botao" id="g-aprimorar">Aprimorar esta voz →</button>
@@ -1965,7 +1982,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="acoes" style="justify-content:center">
         <button class="botao fantasma" id="ok-abrir">Abrir pasta</button>
         <button class="botao fantasma" id="ok-novo">Fazer outro vídeo</button>
-        <button class="botao" id="ok-editar">✨ Editar agora</button>
+        <button class="botao" id="ok-editar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Editar agora</button>
       </div>
     </div>
   </section>
@@ -1996,7 +2013,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 
     <div class="bloco largo">
       <h2>+ Importar áudio</h2>
-      <p class="dica" style="margin-left:0">Efeitos e músicas seus ou livres de direitos. Eles aparecem aqui, nos seletores de música dos formulários e no 🎬 Editor, e o Claude pode usar nos vídeos.</p>
+      <p class="dica" style="margin-left:0">Efeitos e músicas seus ou livres de direitos. Eles aparecem aqui, nos seletores de música dos formulários e no Editor, e o Claude pode usar nos vídeos.</p>
       <div class="add-fonte">
         <div>
           <div class="rotulo">Do seu computador</div>
@@ -2094,7 +2111,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         <p class="dica">Um perfil guarda a "linha" de um canal: os roteiros-modelo que você anexa e as regras dele. Escolhendo o perfil, todo roteiro novo segue o mesmo jeito de escrever.</p>
         <div class="rp-linha">
           <select class="campo" id="r-perfil"><option value="">Sem perfil (roteiro livre)</option></select>
-          <button class="botao fantasma" id="r-perfil-editar" disabled>✎ Editar perfil</button>
+          <button class="botao fantasma" id="r-perfil-editar" disabled><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Editar perfil</button>
           <button class="botao fantasma" id="r-perfil-novo">+ Novo perfil</button>
         </div>
         <div class="rp-resumo escondido" id="r-perfil-resumo"></div>
@@ -2151,7 +2168,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           </div>
         </div>
         <div class="escondido" id="r-bloco-ganchos" style="margin-top:20px">
-          <div class="rotulo">💡 Ganchos prontos <span class="opcional">Kit Premium · opcional</span></div>
+          <div class="rotulo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Ganchos prontos <span class="opcional">Kit Premium · opcional</span></div>
           <p class="dica" style="margin-top:2px">Escolha um começo que prende: o Claude adapta ao seu assunto. Clique de novo para tirar.</p>
           <div class="atalhos" id="r-ganchos" style="margin-top:0"></div>
           <div class="rotulo" style="margin-top:14px">Chamadas finais prontas</div>
@@ -2197,7 +2214,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="botao fantasma" id="eb-importar">＋ Importar estilo de um vídeo</button>
-          <button class="botao" id="eb-novo">✨ Criar estilo novo</button>
+          <button class="botao" id="eb-novo"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Criar estilo novo</button>
         </div>
       </div>
       <div class="grade eb-grade" id="eb-grade"></div>
@@ -2339,7 +2356,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <button class="chip" data-dias="custom">Personalizado</button>
         </div>
         <button class="botao fantasma" id="ypn-atualizar">↻ Atualizar</button>
-        <button class="botao" id="ypn-analise" title="O Claude lê as métricas do período e mostra padrões, o que melhorar e ideias dos próximos vídeos">✨ O que está funcionando?</button>
+        <button class="botao" id="ypn-analise" title="O Claude lê as métricas do período e mostra padrões, o que melhorar e ideias dos próximos vídeos"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> O que está funcionando?</button>
       </div>
       <div class="ypn-custom escondido" id="ypn-custom">
         <label>De <input type="date" class="campo" id="ypn-de"></label>
@@ -2484,7 +2501,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
           <div class="aviso" id="at-mescla-aviso"></div>
           <div class="at-acoes">
             <label class="linha-modelo" style="margin:0">Modelo: <select class="campo sel-modelo"></select></label>
-            <button class="botao" id="at-mesclar">🔀 Trazer minhas mudanças de volta</button>
+            <button class="botao" id="at-mesclar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg> Trazer minhas mudanças de volta</button>
             <button class="botao fantasma escondido" id="at-mesclar-parar">Cancelar</button>
           </div>
           <div class="pe-etapas escondido" id="at-etapas"></div>
@@ -2504,7 +2521,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap">
       <div><h1>Meus <em>vídeos</em></h1>
       <p class="sub">Todos os projetos da pasta do VolktraEditor.</p></div>
-      <button class="botao fantasma" id="btn-limpeza" title="Apaga os arquivos temporários que o programa refaz sozinho e libera espaço no disco">🧹 Limpar arquivos temporários</button>
+      <button class="botao fantasma" id="btn-limpeza" title="Apaga os arquivos temporários que o programa refaz sozinho e libera espaço no disco"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg> Limpar arquivos temporários</button>
     </div>
     <div class="grade" id="grade"></div>
   </section>
@@ -2588,6 +2605,91 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       </div>
     </div>
   </section>
+
+  <!-- ================= CONFIGURAÇÕES ================= -->
+  <section class="tela" id="tela-config">
+    <div class="cfg-wrap">
+      <h1><em>Configurações</em></h1>
+      <p class="sub">Personalize o tema da interface e preferências de navegação do VolktraEditor.</p>
+
+      <div class="form-grade">
+        <div class="bloco largo">
+          <h2><span class="num">1</span> Aparência e tema</h2>
+          <p class="dica">Alterne entre o tema Prisma (claro, padrão) e o tema Escuro Clássico. Palcos de vídeo, timeline e prévias de legenda permanecem escuros em ambos os modos.</p>
+
+          <div class="cfg-switch-row" style="margin-bottom:14px">
+            <div class="cfg-switch-info">
+              <b>Modo escuro clássico</b>
+              <span>Tema ativo: <strong id="cfg-tema-atual-rot">Prisma (Claro)</strong></span>
+            </div>
+            <label class="cfg-toggle" aria-label="Alternar modo escuro clássico">
+              <input type="checkbox" id="cfg-tema-escuro">
+              <span class="cfg-toggle-trilho"></span>
+            </label>
+          </div>
+
+          <div class="cfg-temas">
+            <button type="button" class="cfg-tema-card sel" data-tema-op="prisma">
+              <div class="cfg-tema-prev prev-prisma">
+                <div class="cfg-prev-topo">
+                  <div class="cfg-prev-dots"><i style="background:#01d7e4"></i><i style="background:#eaa700"></i><i style="background:#f34a60"></i></div>
+                  <div class="cfg-prev-pill"></div>
+                </div>
+                <div class="cfg-prev-cards"><span></span><span></span></div>
+              </div>
+              <div class="cfg-tema-cab">
+                <b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg> Prisma (Claro)</b>
+                <span class="cfg-tema-badge">Padrão</span>
+              </div>
+              <p>Cartões brancos sobre tela clara, botões pretos em pílula, tipografia Sora + Inter e detalhes sutis da tríade Prism.</p>
+            </button>
+
+            <button type="button" class="cfg-tema-card" data-tema-op="escuro">
+              <div class="cfg-tema-prev prev-escuro">
+                <div class="cfg-prev-topo">
+                  <div class="cfg-prev-dots"><i style="background:#22F23C"></i><i style="background:#2DE2E6"></i><i style="background:#FFE500"></i></div>
+                  <div class="cfg-prev-pill"></div>
+                </div>
+                <div class="cfg-prev-cards"><span></span><span></span></div>
+              </div>
+              <div class="cfg-tema-cab">
+                <b><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg> Escuro Clássico</b>
+                <span class="cfg-tema-badge">Noturno</span>
+              </div>
+              <p>Visual escuro original do VolktraEditor com alto contraste para edição prolongada em ambientes de pouca luz.</p>
+            </button>
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h2><span class="num">2</span> Navegação</h2>
+          <p class="dica">Controle o layout do menu lateral e atalhos rápidos.</p>
+          <div class="cfg-switch-row">
+            <div class="cfg-switch-info">
+              <b>Menu lateral recolhido</b>
+              <span>Exibe apenas os ícones na barra lateral para ganhar área útil.</span>
+            </div>
+            <label class="cfg-toggle" aria-label="Recolher menu lateral">
+              <input type="checkbox" id="cfg-menu-mini">
+              <span class="cfg-toggle-trilho"></span>
+            </label>
+          </div>
+          <div class="cfg-atalhos" style="margin-top:14px">
+            <button type="button" class="botao fantasma" id="cfg-abrir-paleta">Abrir paleta de comandos (Ctrl+K)</button>
+          </div>
+        </div>
+
+        <div class="bloco">
+          <h2><span class="num">3</span> Programa e IA</h2>
+          <p class="dica">Acesse rapidamente contas conectadas e atualizações.</p>
+          <div class="cfg-atalhos">
+            <button type="button" class="botao fantasma" onclick="irPara('ia')">Gerenciar contas de IA</button>
+            <button type="button" class="botao fantasma" onclick="irPara('atualizacao')">Verificar atualizações</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
 <!-- acompanhar a edição feita pelo Claude ("Editar agora") -->
@@ -2595,7 +2697,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <div class="painel-edicao">
     <div class="pe-topo">
       <div><span class="status" id="pe-status"></span><h2 id="pe-titulo"></h2><div class="meta" id="pe-tempo"></div></div>
-      <button class="botao fantasma" id="pe-fechar">Fechar ✕</button>
+      <button class="botao fantasma" id="pe-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="pe-barra"><div></div></div>
     <div class="pe-etapas" id="pe-etapas"></div>
@@ -2623,7 +2725,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     <div class="acoes">
       <button class="botao fantasma" id="pr-cancelar">Cancelar</button>
       <button class="botao escondido" id="pr-ver">Ver roteiro</button>
-      <button class="botao fantasma escondido" id="pr-fechar">Fechar ✕</button>
+      <button class="botao fantasma escondido" id="pr-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
   </div>
 </div>
@@ -2641,7 +2743,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <p class="dica" style="margin:0 0 10px">Anexe ou cole roteiros que são a cara do canal. O Claude copia o <b>estilo</b> (gancho, estrutura, tamanho das frases, bordões, jeito de fechar), nunca o conteúdo. Quanto mais modelos bons, mais fiel. Até 12.</p>
       <div id="rp-modelos"></div>
       <div class="rp-linha" style="margin-top:10px">
-        <label class="botao fantasma" style="cursor:pointer">📎 Anexar arquivo (.txt, .md, .srt)<input type="file" id="rp-arquivo" accept=".txt,.md,.srt,.vtt,text/plain" multiple hidden></label>
+        <label class="botao fantasma" style="cursor:pointer"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg> Anexar arquivo (.txt, .md, .srt)<input type="file" id="rp-arquivo" accept=".txt,.md,.srt,.vtt,text/plain" multiple hidden></label>
         <button class="botao fantasma" id="rp-colar">+ Colar texto</button>
       </div>
       <div class="rotulo" style="margin-top:18px">Regras do canal <span class="opcional">opcional</span></div>
@@ -2650,7 +2752,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <span class="erro-msg" id="rp-erro"></span>
     </div>
     <div class="acoes">
-      <button class="botao fantasma escondido" id="rp-apagar" style="margin-right:auto">🗑 Apagar perfil</button>
+      <button class="botao fantasma escondido" id="rp-apagar" style="margin-right:auto"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg> Apagar perfil</button>
       <button class="botao fantasma" id="rp-cancelar">Cancelar</button>
       <button class="botao" id="rp-salvar">Salvar perfil</button>
     </div>
@@ -2676,7 +2778,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <label class="linha-modelo" style="margin:0 auto 0 0">Modelo: <select class="campo sel-modelo"></select></label>
       <button class="botao fantasma escondido" id="ya-de-novo">Analisar de novo</button>
       <button class="botao fantasma escondido" id="ya-copiar">Copiar</button>
-      <button class="botao fantasma" id="ya-fechar">Fechar ✕</button>
+      <button class="botao fantasma" id="ya-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
   </div>
 </div>
@@ -2696,7 +2798,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     <div class="acoes">
       <label class="linha-modelo" style="margin:0 auto 0 0">Modelo: <select class="campo sel-modelo"></select></label>
       <button class="botao fantasma escondido" id="yp-copiar">Copiar</button>
-      <button class="botao fantasma" id="yp-fechar">Fechar ✕</button>
+      <button class="botao fantasma" id="yp-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
   </div>
 </div>
@@ -2713,7 +2815,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     </div>
     <div class="pe-erro escondido" id="yse-erro"></div>
     <div class="acoes">
-      <button class="botao fantasma" id="yse-sugerir" style="margin-right:auto">✨ Sugerir com Claude</button>
+      <button class="botao fantasma" id="yse-sugerir" style="margin-right:auto"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Sugerir com Claude</button>
       <button class="botao fantasma" id="yse-cancelar">Cancelar</button>
       <button class="botao" id="yse-salvar">Salvar no YouTube (51 créditos)</button>
     </div>
@@ -2735,7 +2837,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     <div class="pe-erro escondido" id="ysg-erro"></div>
     <div class="acoes">
       <label class="linha-modelo" style="margin:0 auto 0 0">Modelo: <select class="campo sel-modelo"></select></label>
-      <button class="botao fantasma" id="ysg-fechar">Fechar ✕</button>
+      <button class="botao fantasma" id="ysg-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
   </div>
 </div>
@@ -2744,13 +2846,13 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <!-- YouTube (Ideias / Lives): "💡 Clonar ideia" → Roteiro ou Vídeo animado com o tema do vídeo como ponto de partida -->
 <div class="modal escondido" id="m-yt-clonar">
   <div class="painel-edicao">
-    <div><h2 style="margin:0">💡 Clonar ideia</h2><div class="meta" id="ycl-sub"></div></div>
+    <div><h2 style="margin:0"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg> Clonar ideia</h2><div class="meta" id="ycl-sub"></div></div>
     <p class="dica" style="margin:0">Leva o tema e os números deste vídeo como ponto de partida para um vídeo <b>seu</b> (outro gancho, outro título, o seu jeito). Dá para editar o texto antes.</p>
     <textarea class="campo" id="ycl-texto" style="min-height:220px;font-size:13px;line-height:1.5"></textarea>
     <div class="acoes">
       <button class="botao fantasma" id="ycl-cancelar">Cancelar</button>
-      <button class="botao fantasma" id="ycl-animado" title="Abre o Vídeo animado com este texto como roteiro">🎞 Fazer vídeo animado</button>
-      <button class="botao" id="ycl-roteiro" title="O Claude escreve o roteiro (título, fala, legenda e hashtags)">📝 Gerar roteiro</button>
+      <button class="botao fantasma" id="ycl-animado" title="Abre o Vídeo animado com este texto como roteiro"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/></svg> Fazer vídeo animado</button>
+      <button class="botao" id="ycl-roteiro" title="O Claude escreve o roteiro (título, fala, legenda e hashtags)"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg> Gerar roteiro</button>
     </div>
   </div>
 </div>
@@ -2759,7 +2861,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <!-- Estilos de vídeo: pedir ajuste num estilo (ou criar uma variação dele) -->
 <div class="modal escondido" id="m-estilo-ajuste">
   <div class="painel-edicao ea-painel">
-    <div><h2 style="margin:0">✎ Ajustar estilo</h2><div class="meta" id="ea-titulo"></div></div>
+    <div><h2 style="margin:0"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg> Ajustar estilo</h2><div class="meta" id="ea-titulo"></div></div>
     <p class="dica" style="margin:0">Diga o que mudar no jeito do vídeo: cores, letras, ritmo, transições, que cenas usar, quanto 3D, música… O Claude muda o estilo e gera um vídeo de exemplo novo para você ver.</p>
     <textarea class="campo" id="ea-txt" rows="5" maxlength="2000" placeholder="Ex.: cenas mais rápidas (2 a 3 s) · títulos maiores · use mais elementos 3D · troque o verde por laranja · sempre termine com uma pergunta para comentar · menos texto por cena"></textarea>
     <div>
@@ -2782,7 +2884,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <!-- Estilos de vídeo: criar um estilo novo só pela descrição -->
 <div class="modal escondido" id="m-estilo-novo">
   <div class="painel-edicao ea-painel">
-    <div><h2 style="margin:0">✨ Criar estilo novo</h2><div class="meta">Sem vídeo de exemplo: o Claude cria o estilo a partir da sua descrição e gera um vídeo de exemplo.</div></div>
+    <div><h2 style="margin:0"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z"/><path d="M20 3v4"/><path d="M22 5h-4"/><path d="M4 17v2"/><path d="M5 18H3"/></svg> Criar estilo novo</h2><div class="meta">Sem vídeo de exemplo: o Claude cria o estilo a partir da sua descrição e gera um vídeo de exemplo.</div></div>
     <input class="campo" id="en-nome" maxlength="60" placeholder="Nome do estilo (ex.: Luxo dourado)" autocomplete="off">
     <textarea class="campo" id="en-txt" rows="7" maxlength="4000" placeholder="Descreva o jeito do vídeo: cores, tipo de letra, fundo, como os textos entram, ritmo das cenas, transições, 3D, música…&#10;Ex.: fundo preto com detalhes dourados, letras finas e elegantes em caixa alta, textos surgindo devagar com brilho, cenas de 4 a 5 s, transição desfocando, moeda e diamante 3D girando, música suave. Bom para finanças e produtos premium."></textarea>
     <div>
@@ -2810,29 +2912,29 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   <div class="painel-edicao pv-janela">
     <div class="pe-topo">
       <div><h2 id="pv-titulo">Prévia</h2><div class="meta" id="pv-desc"></div></div>
-      <button class="botao fantasma" id="pv-fechar">Fechar ✕</button>
+      <button class="botao fantasma" id="pv-fechar">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
     </div>
     <div class="pv-lado">
       <figure class="pv-item pv-vertical">
         <div class="pv-tela"><video id="pv-video-vertical" playsinline loop preload="auto"></video><div class="pv-falta">Sem prévia em pé</div></div>
-        <figcaption><span><b>Em pé · 9:16</b><small>Reels, TikTok, Shorts</small></span><button class="chip pv-som" data-o="vertical" title="Ouvir o som deste">🔇</button></figcaption>
+        <figcaption><span><b>Em pé · 9:16</b><small>Reels, TikTok, Shorts</small></span><button class="chip pv-som" data-o="vertical" title="Ouvir o som deste"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button></figcaption>
       </figure>
       <figure class="pv-item pv-horizontal">
         <div class="pv-tela"><video id="pv-video-horizontal" playsinline loop preload="auto"></video><div class="pv-falta">Sem prévia deitada</div></div>
-        <figcaption><span><b>Deitado · 16:9</b><small>YouTube</small></span><button class="chip pv-som" data-o="horizontal" title="Ouvir o som deste">🔇</button></figcaption>
+        <figcaption><span><b>Deitado · 16:9</b><small>YouTube</small></span><button class="chip pv-som" data-o="horizontal" title="Ouvir o som deste"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z"/><line x1="22" x2="16" y1="9" y2="15"/><line x1="16" x2="22" y1="9" y2="15"/></svg></button></figcaption>
       </figure>
     </div>
     <div class="acoes">
       <span class="meta" style="margin-right:auto">Prévia curta com textos de exemplo. O seu vídeo sai com o seu roteiro, na proporção que você escolher.</span>
       <button class="botao fantasma" id="pv-recomecar">↺ Do começo</button>
-      <button class="botao" id="pv-usar">🎬 Fazer vídeo com este estilo</button>
+      <button class="botao" id="pv-usar"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.2 6 3 11l-.9-2.4c-.3-1.1.3-2.2 1.3-2.5l13.5-4c1.1-.3 2.2.3 2.5 1.3Z"/><path d="m6.2 5.3 3.1 3.9"/><path d="m12.4 3.4 3.1 4"/><path d="M3 11h18v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg> Fazer vídeo com este estilo</button>
     </div>
   </div>
 </div>
 
 <div class="modal escondido" id="m-excluir">
   <div class="painel-edicao ex-painel">
-    <div><h2 style="margin:0">🗑 Excluir</h2><div class="meta" id="ex-titulo"></div></div>
+    <div><h2 style="margin:0"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg> Excluir</h2><div class="meta" id="ex-titulo"></div></div>
     <div id="ex-opcoes"></div>
     <div class="ex-erro" id="ex-erro"></div>
     <div class="acoes">
@@ -2845,7 +2947,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 <!-- Meus vídeos: limpar arquivos temporários (pasta trabalho\ dos projetos e dos exemplos) -->
 <div class="modal escondido" id="m-limpeza">
   <div class="painel-edicao ex-painel">
-    <div><h2 style="margin:0">🧹 Limpar arquivos temporários</h2><div class="meta">Libera espaço no disco sem perder nenhum vídeo.</div></div>
+    <div><h2 style="margin:0"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg> Limpar arquivos temporários</h2><div class="meta">Libera espaço no disco sem perder nenhum vídeo.</div></div>
     <div id="lp-corpo"></div>
     <div class="ex-erro" id="lp-erro"></div>
     <div class="acoes">
@@ -2880,7 +2982,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
       <div class="ed-barra">
         <button class="botao" id="ed-play" title="Tocar/pausar (espaço)">▶</button><span id="ed-tempo">0:00.0</span>
         <span class="sep"></span><button class="botao fantasma" id="ed-novo-texto" title="T">+ Texto aqui</button>
-        <span class="sep"></span><button class="botao fantasma" id="ed-in" title="I">[ Começo</button><button class="botao fantasma" id="ed-out" title="O">Fim ]</button><button class="botao fantasma" id="ed-cortar" title="X">✂ Cortar trecho</button>
+        <span class="sep"></span><button class="botao fantasma" id="ed-in" title="I">[ Começo</button><button class="botao fantasma" id="ed-out" title="O">Fim ]</button><button class="botao fantasma" id="ed-cortar" title="X"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><path d="M8.12 8.12 12 12"/><path d="M20 4 8.12 15.88"/><circle cx="6" cy="18" r="3"/><path d="M14.8 14.8 20 20"/></svg> Cortar trecho</button>
         <span class="sep"></span><button class="botao fantasma" id="ed-desfazer" title="Ctrl+Z">↶ Desfazer</button>
         <label>Zoom da linha <input type="range" id="ed-zoom-linha" min="8" max="160" value="40"></label>
       </div>
@@ -2901,7 +3003,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
     <div>
       <div class="ed-barra">
         <button class="botao" id="ce-play" title="Tocar/pausar (espaço)">▶</button><span id="ce-tempo" class="ce-tempo">0:00.0</span>
-        <span class="sep"></span><button class="botao fantasma" id="ce-ver-quadro" title="Desenha um quadro da cena escolhida (ou do ponto atual) com as suas mudanças">🖼 Ver com as mudanças</button><button class="botao fantasma" id="ce-previa" title="Desenha 10 s a partir da cena escolhida (ou do ponto atual), com a narração">▶ Prévia de 10 s</button>
+        <span class="sep"></span><button class="botao fantasma" id="ce-ver-quadro" title="Desenha um quadro da cena escolhida (ou do ponto atual) com as suas mudanças"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg> Ver com as mudanças</button><button class="botao fantasma" id="ce-previa" title="Desenha 10 s a partir da cena escolhida (ou do ponto atual), com a narração"><svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg> Prévia de 10 s</button>
         <span class="sep"></span><button class="botao fantasma" id="ce-desfazer" title="Ctrl+Z">↶ Desfazer</button>
         <label>Zoom da linha <input type="range" id="ce-zoom-linha" min="4" max="160" value="20"></label>
       </div>
@@ -2983,7 +3085,7 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
 </div>
 
 <div class="modal escondido" id="modal">
-  <button class="botao fantasma fechar" id="fechar-modal">Fechar ✕</button>
+  <button class="botao fantasma fechar" id="fechar-modal">Fechar <svg class="ic-lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
   <video id="player" controls playsinline></video>
 </div>
 
@@ -3089,12 +3191,12 @@ function criarListaVideos(zona, alvo, { tutorial = false, semAvisos = false, aoM
         <div class="arq-info">
           <div class="arq-nome">${esc(it.arquivo.name)}</div>
           <div class="arq-meta">${meta}</div>
-          ${avisos(m).map(a => `<div class="aviso">⚠ ${a}</div>`).join('')}
+          ${avisos(m).map(a => `<div class="aviso">${ic('alert-triangle')} ${a}</div>`).join('')}
           <div class="barra escondido"><i></i></div>
         </div>
         ${itens.length > 1 ? `<button class="mover" title="Subir" ${i === 0 ? 'disabled' : ''} data-a="sobe">↑</button>
         <button class="mover" title="Descer" ${i === itens.length - 1 ? 'disabled' : ''} data-a="desce">↓</button>` : ''}
-        <button class="remover" title="Remover" data-a="tira">✕</button>`;
+        <button class="remover" title="Remover" data-a="tira">${ic('x')}</button>`;
       el.onclick = e => {
         const a = e.target.dataset?.a; if (!a) return;
         if (a === 'tira') { URL.revokeObjectURL(it.url); itens.splice(i, 1); }
@@ -3131,7 +3233,7 @@ function criarNarracao(zona, alvo, aoMudar) {
         <div class="arq-meta">${n.item.meta ? tempo(n.item.meta.dur) + ' · ' : ''}${tamanho(n.item.arquivo.size)}</div>
         <div class="barra escondido"><i></i></div>
       </div>
-      <button class="remover" title="Remover">✕</button>`;
+      <button class="remover" title="Remover">${ic('x')}</button>`;
     $('.remover', el).onclick = () => { n.item = null; desenhar(); aoMudar(); };
     n.item.barra = $('.barra', el);
     alvo.append(el);
@@ -3208,9 +3310,9 @@ function criarWebcam(alvo, { orientacao = () => 'vertical', video = () => null }
     const el = q('.wc-lista'); el.innerHTML = '';
     if (!w.item) return;
     const d = document.createElement('div'); d.className = 'arquivo';
-    d.innerHTML = `<div class="miniatura">🎥</div><div class="arq-info"><div class="arq-nome">${esc(w.item.arquivo.name)}</div>
+    d.innerHTML = `<div class="miniatura">${ic('video')}</div><div class="arq-info"><div class="arq-nome">${esc(w.item.arquivo.name)}</div>
       <div class="arq-meta">${w.item.meta ? tempo(w.item.meta.dur) + ' · ' + w.item.meta.w + 'x' + w.item.meta.h + ' · ' : ''}${tamanho(w.item.arquivo.size)}</div><div class="barra escondido"><i></i></div></div>
-      <button class="remover" title="Remover">✕</button>`;
+      <button class="remover" title="Remover">${ic('x')}</button>`;
     d.querySelector('.remover').onclick = () => limpar();
     w.item.barra = d.querySelector('.barra');
     el.append(d);
@@ -3416,7 +3518,7 @@ const F = (() => {
           <div class="topo"><b>${esc(nomeBonito(f))}</b>${f.padrao ? '<span class="status pronto">Padrão</span>' : ''}</div>
           <div class="meta">${esc(f.arquivo)}${f.origem ? ' · ' + esc(f.origem) : ''}</div>
           ${f.licenca ? `<div class="meta">${esc(f.licenca)}</div>` : ''}
-          ${f.semAcentos ? `<div class="meta" style="color:var(--vermelho)">⚠ Não tem estas letras: ${esc(f.semAcentos)} (sairiam como quadradinhos)</div>` : ''}
+          ${f.semAcentos ? `<div class="meta" style="color:var(--vermelho)">${ic('alert-triangle')} Não tem estas letras: ${esc(f.semAcentos)} (sairiam como quadradinhos)</div>` : ''}
         </div>
       </div>`).join('') || '<div class="vazio">Nenhuma fonte na pasta ainda.</div>';
   }
@@ -3614,7 +3716,7 @@ function criarLegenda(alvo, { orientacao, video, tutorial = false, aoMudar = () 
       if (y + meia > H - 350) av.push('Muito embaixo: a descrição e os botões do Instagram/TikTok cobrem a legenda.');
     } else if (y + meia > H - 90) av.push('Muito embaixo: a barra do player do YouTube pode cobrir a legenda.');
     if (Math.abs(y - CARIMBO_Y[ori]) < (ori === 'horizontal' ? 110 : 150)) av.push('Na mesma altura dos textos que pulam: nesses momentos um fica por cima do outro.');
-    q('.leg-aviso').innerHTML = st.ativa ? av.map(a => '⚠ ' + a).join('<br>') : '';
+    q('.leg-aviso').innerHTML = st.ativa ? av.map(a => ic('alert-triangle') + ' ' + a).join('<br>') : '';
   }
 
   // arrastar na prévia
@@ -3817,7 +3919,7 @@ const T = (() => {
   function addPasso(txt = '', foco = false, depois = null) {
     const el = document.createElement('div');
     el.className = 'passo';
-    el.innerHTML = `<span class="num"></span><input class="campo" maxlength="70" placeholder="Ex.: Clique em “Clonar voz”"><button class="remover" title="Remover passo">✕</button>`;
+    el.innerHTML = `<span class="num"></span><input class="campo" maxlength="70" placeholder="Ex.: Clique em “Clonar voz”"><button class="remover" title="Remover passo">${ic('x')}</button>`;
     const inp = $('input', el);
     inp.value = txt;
     inp.oninput = validar;
@@ -3875,7 +3977,7 @@ const TR = (() => {
       <div class="tr-card ${id === escolhida ? 'sel' : ''}" data-t="${esc(id)}">
         <div class="tela-tr">${id && id !== 'misturar' ? `<video src="/transicoes/${esc(id)}.mp4" muted loop playsinline autoplay preload="metadata"></video>` : `<span>${id === 'misturar' ? 'uma diferente<br>a cada troca' : 'a do estilo<br>escolhido'}</span>`}</div>
         <b>${esc(x.nome)}</b><p>${esc(x.desc)}</p>
-        <button class="botao ${id === escolhida ? '' : 'fantasma'}">${id === escolhida ? '✓ Escolhida' : 'Usar'}</button>
+        <button class="botao ${id === escolhida ? '' : 'fantasma'}">${id === escolhida ? ic('check') + ' Escolhida' : 'Usar'}</button>
       </div>`).join('');
     $$('.tr-card', grade()).forEach(c => $('.botao', c).onclick = () => { escolhida = c.dataset.t; desenhar(lista); AN.usarTransicao(escolhida); irPara('animado'); });
     TR.lista = lista;
@@ -3977,7 +4079,7 @@ const AN = (() => {
     const alvo = $('#a-lista-ap'); alvo.innerHTML = '';
     poses.forEach((it, i) => {
       const el = document.createElement('div'); el.className = 'arquivo imagem';
-      el.innerHTML = `<div class="miniatura"><img src="${it.url}" alt=""></div><div class="arq-info"><div class="arq-nome">${esc(it.arquivo.name)}</div><div class="arq-meta">pose “${esc(it.arquivo.name.replace(/\.[^.]+$/, ''))}” · ${tamanho(it.arquivo.size)}</div><div class="barra escondido"><i></i></div></div><button class="remover" title="Remover">✕</button>`;
+      el.innerHTML = `<div class="miniatura"><img src="${it.url}" alt=""></div><div class="arq-info"><div class="arq-nome">${esc(it.arquivo.name)}</div><div class="arq-meta">pose “${esc(it.arquivo.name.replace(/\.[^.]+$/, ''))}” · ${tamanho(it.arquivo.size)}</div><div class="barra escondido"><i></i></div></div><button class="remover" title="Remover">${ic('x')}</button>`;
       $('.remover', el).onclick = () => { URL.revokeObjectURL(it.url); poses.splice(i, 1); desenharPoses(); };
       it.barra = $('.barra', el); alvo.append(el);
     });
@@ -3999,7 +4101,7 @@ const AN = (() => {
   function desenharMateriais() {
     const alvo = $('#a-lista-material'); alvo.innerHTML = '';
     materiais.forEach((it, i) => {
-      const m = it.meta, aviso = m && Math.max(m.w, m.h) < 500 && !/\.svg$/i.test(it.arquivo.name) ? `<div class="aviso">⚠ Imagem pequena (${m.w}×${m.h}) — pode ficar borrada se aparecer grande.</div>` : '';
+      const m = it.meta, aviso = m && Math.max(m.w, m.h) < 500 && !/\.svg$/i.test(it.arquivo.name) ? `<div class="aviso">${ic('alert-triangle')} Imagem pequena (${m.w}×${m.h}) — pode ficar borrada se aparecer grande.</div>` : '';
       const el = document.createElement('div');
       el.className = 'arquivo imagem';
       el.innerHTML = `
@@ -4010,7 +4112,7 @@ const AN = (() => {
           ${aviso}
           <div class="barra escondido"><i></i></div>
         </div>
-        <button class="remover" title="Remover">✕</button>`;
+        <button class="remover" title="Remover">${ic('x')}</button>`;
       $('.remover', el).onclick = () => { URL.revokeObjectURL(it.url); materiais.splice(i, 1); desenharMateriais(); validar(); };
       it.barra = $('.barra', el);
       alvo.append(el);
@@ -4090,7 +4192,7 @@ const V = (() => {
   try { aplicarAjustes(JSON.parse(localStorage.getItem('volktra-voz-padrao') || 'null')); } catch {}
   $('#v-salvar-padrao').onclick = () => {
     try { localStorage.setItem('volktra-voz-padrao', JSON.stringify(ajustes())); } catch {}
-    const b = $('#v-salvar-padrao'); b.textContent = '✓ Salvo como seu padrão';
+    const b = $('#v-salvar-padrao'); b.innerHTML = ic('check') + ' Salvo como seu padrão';
     setTimeout(() => { b.textContent = 'Salvar como meu padrão'; }, 2200);
   };
 
@@ -4106,10 +4208,10 @@ const V = (() => {
       <div class="arq-info">
         <div class="arq-nome">${esc(nome)}</div>
         <div class="arq-meta">${st.meta ? tempo(st.meta.dur) + ' · ' : ''}${st.arquivo ? tamanho(st.arquivo.size) : 'já está na pasta voz-' + esc(st.id)}</div>
-        ${st.meta && st.meta.dur > 900 ? '<div class="aviso">⚠ Áudio longo (mais de 15 min): pode levar um minutinho.</div>' : ''}
+        ${st.meta && st.meta.dur > 900 ? `<div class="aviso">${ic('alert-triangle')} Áudio longo (mais de 15 min): pode levar um minutinho.</div>` : ''}
         <div class="barra escondido"><i></i></div>
       </div>
-      <button class="remover" title="Trocar áudio">✕</button>`;
+      <button class="remover" title="Trocar áudio">${ic('x')}</button>`;
     $('.remover', el).onclick = () => { Object.assign(st, { arquivo: null, meta: null, id: null, original: null }); desenharArquivo(); botao(); $('#v-resultado').classList.add('escondido'); parar(); };
     st.barra = $('.barra', el);
     alvo.append(el);
@@ -4257,7 +4359,7 @@ const V = (() => {
       `Pico: <b>${r.antes.pico}</b> → <b>${r.depois.pico} dB</b>`,
       fim && r.duracao && Math.abs(fim - r.duracao) > 0.3 ? `Duração: <b>${tempo(r.duracao)}</b> → <b>${tempo(fim)}</b>` : `Duração: <b>${tempo(r.duracao)}</b>`,
       dg ? `Gravação: <b>${qualidade}</b> (voz ${Math.round(dg.distancia)} dB acima do fundo)` : '',
-      dg?.estourou ? '<b style="color:#ffb547">Gravação estourada: consertada</b>' : '',
+      dg?.estourou ? '<b style="color:var(--amarelo)">Gravação estourada: consertada</b>' : '',
       r.pausas ? `Pausas: <b>${r.pausas.removido.toFixed(1).replace('.', ',')} s</b> cortados` : '',
       `${esc(NOME_ESTILO[a.estilo] || '')} · ${limpeza}${a.estalos ? ' · sem estalos' : ''}${a.ambiente ? ` · ambiente ${a.ambiente}%` : ''}${a.tom ? ` · tom ${a.tom > 0 ? '+' : ''}${a.tom}` : ''}${a.velocidade && a.velocidade !== 1 ? ` · ${String(a.velocidade).replace('.', ',')}×` : ''}`,
       r.segundos != null ? `Feito em <b>${r.segundos} s</b>` : '',
@@ -4318,7 +4420,7 @@ const R = (() => {
   const relogioTxt = () => { const s = seg(); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
   function etapa(txt, classe = 'sistema') {
     const s = seg(), t = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    m.etapas.insertAdjacentHTML('beforeend', `<div class="pe-etapa ${classe}"><time>${t}</time><i>${classe === 'erro' ? '✕' : classe === 'ok' ? '✓' : '•'}</i><p>${esc(txt)}</p></div>`);
+    m.etapas.insertAdjacentHTML('beforeend', `<div class="pe-etapa ${classe}"><time>${t}</time><i>${classe === 'erro' ? ic('x') : classe === 'ok' ? ic('check') : '•'}</i><p>${esc(txt)}</p></div>`);
     m.etapas.scrollTop = m.etapas.scrollHeight;
   }
   function abrir() {
@@ -4439,7 +4541,7 @@ const R = (() => {
     $('#rp-conta').textContent = n ? `${n} de 12` : 'nenhum ainda';
     $('#rp-modelos').innerHTML = editando.modelos.map((m, i) => `<div class="rp-modelo" data-i="${i}">
       <div class="rp-modelo-topo"><input class="campo rp-mnome" maxlength="80" value="${esc(m.nome)}"><small>${m.texto.length.toLocaleString('pt-BR')} letras</small>
-        <button class="botao fantasma rp-mtirar" title="Tirar este modelo do perfil">✕</button></div>
+        <button class="botao fantasma rp-mtirar" title="Tirar este modelo do perfil">${ic('x')}</button></div>
       <textarea class="campo rp-mtexto" maxlength="40000" placeholder="Cole aqui o roteiro-modelo">${esc(m.texto)}</textarea></div>`).join('');
     $$('.rp-modelo', $('#rp-modelos')).forEach((el) => {
       const i = +el.dataset.i;
@@ -4509,7 +4611,7 @@ const R = (() => {
     const titulo = (/^\s*T[ÍI]TULO:\s*(.+)$/mi.exec(texto)?.[1] || 'Roteiro gerado').trim().slice(0, 80);
     $('#r-guardar').disabled = true;
     try { await pj(`/api/roteiro/perfis/${id}/modelo`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nome: titulo, texto }) });
-      $('#r-guardar').textContent = 'Guardado no perfil ✓'; await carregarPerfis(id); }
+      $('#r-guardar').innerHTML = 'Guardado no perfil ' + ic('check'); await carregarPerfis(id); }
     catch (e) { $('#r-erro').textContent = e.message; $('#r-guardar').disabled = false; }
   };
   let guardado = ''; try { guardado = localStorage.getItem('volktra-perfil-roteiro') || ''; } catch {}
@@ -4520,7 +4622,7 @@ const R = (() => {
   $('#r-copiar').onclick = async () => {
     const txt = $('#r-saida').value;
     try { await navigator.clipboard.writeText(txt); } catch { $('#r-saida').select(); document.execCommand('copy'); }
-    $('#r-copiar').textContent = 'Copiado ✓'; setTimeout(() => { $('#r-copiar').textContent = 'Copiar texto'; }, 1600);
+    $('#r-copiar').innerHTML = 'Copiado ' + ic('check'); setTimeout(() => { $('#r-copiar').textContent = 'Copiar texto'; }, 1600);
   };
   return {};
 })();
@@ -4569,14 +4671,14 @@ const B = (() => {
       if (ocupado) acoes.push(`<button class="botao" onclick="abrirEdicao('${p.id}','estilo')">Acompanhar</button>`);
       else if (p.pronto) acoes.push(`<button class="botao" onclick="assistirUrl('/estilos-importados/${p.id}/exemplo.mp4?v=${p.versao}','vertical')">▶ Ver exemplo</button>`, `<button class="botao fantasma" onclick="abrirEdicao('${p.id}','estilo')">Editar / ajustar</button>`);
       else if (p.status === 'erro') acoes.push(`<button class="botao" onclick="abrirEdicao('${p.id}','estilo')">Ver o que houve</button>`);
-      else if (!['enviando', 'baixando', 'erro-download'].includes(p.status)) acoes.push(`<button class="botao" onclick="editarAgora('${p.id}',null,'','estilo')">✨ Criar estilo agora</button>`);
+      else if (!['enviando', 'baixando', 'erro-download'].includes(p.status)) acoes.push(`<button class="botao" onclick="editarAgora('${p.id}',null,'','estilo')">${ic('sparkles')} Criar estilo agora</button>`);
       acoes.push(`<button class="botao fantasma" onclick="fetch('/api/estilos/${p.id}/abrir',{method:'POST'})">Abrir pasta</button>`);
-      const excluir = ocupado || p.status === 'baixando' ? '' : `<div class="cartao-rodape"><span></span><button class="excluir" onclick="excluirEstilo({ nome: ${esc(JSON.stringify(p.estilo?.nome || p.titulo))}, pasta: '${p.id}', estilo: ${p.estilo?.id ? `'${p.estilo.id}'` : 'null'} })" title="Apagar esta importação (vai para a Lixeira)${p.estilo?.id ? ' e tirar o estilo da biblioteca' : ''}">🗑 Excluir</button></div>`;
+      const excluir = ocupado || p.status === 'baixando' ? '' : `<div class="cartao-rodape"><span></span><button class="excluir" onclick="excluirEstilo({ nome: ${esc(JSON.stringify(p.estilo?.nome || p.titulo))}, pasta: '${p.id}', estilo: ${p.estilo?.id ? `'${p.estilo.id}'` : 'null'} })" title="Apagar esta importação (vai para a Lixeira)${p.estilo?.id ? ' e tirar o estilo da biblioteca' : ''}">${ic('trash-2')} Excluir</button></div>`;
       const rotulo = p.status === 'na-fila' && p.posicaoFila ? `Na fila (${p.posicaoFila}º)` : p.status === 'pronto' ? 'Estilo criado' : p.status === 'editando' ? 'Criando…' : p.status === 'baixando' ? 'Baixando…' : p.status === 'erro-download' ? 'Não baixou' : NOME_STATUS[p.status] || p.status;
       return `<div class="cartao">
         <span class="status ${p.status === 'baixando' ? 'editando' : p.status === 'erro-download' ? 'erro' : p.status}">${rotulo}</span>
         <h3>${esc(p.estilo?.nome || p.titulo)}</h3>
-        <div class="meta">${esc(p.pasta)}<br>${p.origem ? `🧬 Clonado do YouTube${p.origem.canal ? ' · ' + esc(p.origem.canal) : ''}` : p.baseDe ? `Variação de ${esc(p.baseDe)}` : p.doPrompt ? '✨ Criado por descrição' : p.videos.length + ' vídeo(s) de exemplo'} · ${new Date(p.criadoEm).toLocaleDateString('pt-BR')}${p.estilo?.id ? `<br>Estilo no Vídeo animado: <b>${esc(p.estilo.nome || p.estilo.id)}</b>` : ''}</div>
+        <div class="meta">${esc(p.pasta)}<br>${p.origem ? `${ic('dna')} Clonado do YouTube${p.origem.canal ? ' · ' + esc(p.origem.canal) : ''}` : p.baseDe ? `Variação de ${esc(p.baseDe)}` : p.doPrompt ? ic('sparkles') + ' Criado por descrição' : p.videos.length + ' vídeo(s) de exemplo'} · ${new Date(p.criadoEm).toLocaleDateString('pt-BR')}${p.estilo?.id ? `<br>Estilo no Vídeo animado: <b>${esc(p.estilo.nome || p.estilo.id)}</b>` : ''}</div>
         ${p.estilo?.descricao ? `<div class="meta">${esc(p.estilo.descricao)}</div>` : ''}
         ${p.status === 'baixando' ? `<div class="andamento"><div class="girando"></div><span>Baixando o vídeo de referência… ${p.baixando?.pct || 0}% (depois o Claude começa sozinho)</span></div>` : ''}
         ${p.status === 'erro-download' ? `<div class="meta" style="color:var(--vermelho)">${esc(p.baixando?.erro || 'O download não terminou (o programa foi fechado no meio?). Clone de novo pela área YouTube.')}</div>` : ''}
@@ -4702,7 +4804,7 @@ let atualizarMusicas = async () => {};
 const EB = (() => {
   const eb = { lista: [], timer: null, alvo: null, temPrevia: {} };
   const naTela = () => !!$('#tela-estilos')?.classList.contains('ativa');
-  const ORIGEM = { fabrica: 'Do programa', importado: 'Importado', clonado: '🧬 Clonado', variacao: 'Variação', descricao: '✨ Criado por descrição' };
+  const ORIGEM = { fabrica: 'Do programa', importado: 'Importado', clonado: ic('dna') + ' Clonado', variacao: 'Variação', descricao: ic('sparkles') + ' Criado por descrição' };
   // miniatura: a mesma do cartão do Vídeo animado (desenhada em CSS ou a foto); sem nenhuma = nome do estilo
   function mini(x) {
     const doAnimado = x.id && $(`#a-estilo .estilo-op[data-e="${CSS.escape(x.id)}"] .mini`);
@@ -4728,16 +4830,16 @@ const EB = (() => {
     const excluidos = eb.lista.filter(x => x.excluido);
     const itens = eb.lista.filter(x => !x.excluido && (!filtro || (filtro === 'fabrica' ? x.origem === 'fabrica' : x.origem !== 'fabrica')));
     // estilos excluídos: só uma linha no fim para trazer de volta
-    trocarHtml($('#eb-excluidos'), !excluidos.length ? '' : `<span>🗑 Excluído${excluidos.length > 1 ? 's' : ''}:</span>` +
+    trocarHtml($('#eb-excluidos'), !excluidos.length ? '' : `<span>${ic('trash-2')} Excluído${excluidos.length > 1 ? 's' : ''}:</span>` +
       excluidos.map(x => `<button class="chip" data-restaurar="${esc(x.id)}" title="Trazer este estilo de volta para a biblioteca e para o Vídeo animado">↺ ${esc(x.nome)}</button>`).join(''));
     trocarHtml($('#eb-grade'), !itens.length ? '<div class="vazio">Nenhum estilo aqui ainda. Crie um em "Importar estilo de um vídeo" ou peça uma variação de um estilo do programa.</div>' : itens.map(x => {
       const ocupado = x.status === 'editando' || x.status === 'na-fila';
       const st = ocupado ? (x.status === 'na-fila' && x.posicaoFila ? `Na fila (${x.posicaoFila}º)` : x.id ? 'Ajustando…' : 'Criando…') : x.status === 'erro' ? 'Parou' : ORIGEM[x.origem] || '';
       const acoes = [];
-      if (x.id) acoes.push(`<button class="botao" data-usar="${esc(x.id)}">🎬 Fazer vídeo</button>`);
+      if (x.id) acoes.push(`<button class="botao" data-usar="${esc(x.id)}">${ic('clapperboard')} Fazer vídeo</button>`);
       if (ocupado) acoes.push(`<button class="botao fantasma" data-acompanhar="${esc(x.pasta)}">Acompanhar</button>`);
       else {
-        if (x.id) acoes.push(`<button class="botao fantasma" data-ajustar="${esc(x.id)}">✎ Pedir ajuste</button>`);
+        if (x.id) acoes.push(`<button class="botao fantasma" data-ajustar="${esc(x.id)}">${ic('pencil')} Pedir ajuste</button>`);
         if (x.status === 'erro' || x.status === 'pronto') acoes.push(`<button class="botao fantasma" data-acompanhar="${esc(x.pasta)}">${x.status === 'erro' ? 'Ver o que houve' : 'Último ajuste'}</button>`);
       }
       const temPrevia = !!(x.id && (x.previa?.vertical || x.previa?.horizontal));
@@ -4755,7 +4857,7 @@ const EB = (() => {
         ${!x.exemplo && !temPrevia && !ocupado ? '<div class="meta">Sem vídeo de exemplo ainda (o próximo ajuste gera um).</div>' : ''}
         ${ocupado ? `<div class="andamento"><div class="girando"></div><span>${esc(resumirEtapa(x.ultimaEtapa || 'Começando…'))}</span></div>` : ''}
         <div class="botoes">${acoes.join('')}</div>
-        ${podeExcluir ? `<div class="cartao-rodape"><span></span><button class="excluir" data-excluir="${esc(x.id || x.pasta)}" title="Tirar este estilo da biblioteca">🗑 Excluir</button></div>` : ''}
+        ${podeExcluir ? `<div class="cartao-rodape"><span></span><button class="excluir" data-excluir="${esc(x.id || x.pasta)}" title="Tirar este estilo da biblioteca">${ic('trash-2')} Excluir</button></div>` : ''}
       </div>`;
     }).join(''));
     if (eb.lista.some(x => ['editando', 'na-fila'].includes(x.status)) && naTela()) eb.timer = setTimeout(() => eb.carregar().catch(() => {}), 3000);
@@ -4794,7 +4896,7 @@ const EB = (() => {
     for (const k of ['vertical', 'horizontal']) {
       const v = videoPv(k), ligado = k === o && !!pv.x?.previa?.[k];
       v.muted = !ligado;
-      const b = $(`#m-previa .pv-som[data-o="${k}"]`); b.classList.toggle('sel', ligado); b.textContent = ligado ? '🔊' : '🔇';
+      const b = $(`#m-previa .pv-som[data-o="${k}"]`); b.classList.toggle('sel', ligado); b.innerHTML = ligado ? ic('volume-2') : ic('volume-x');
     }
   }
   function recomecarPv() {
@@ -4921,21 +5023,21 @@ async function carregarLista() {
       const ocupado = p.status === 'editando' || p.status === 'na-fila';
       const acoes = [];
       const av = p.aovivo, gravandoLive = av && ['gravando', 'encerrando'].includes(av.status);
-      if (av) acoes.push(`<button class="botao${gravandoLive ? '' : ' fantasma'}" onclick="AV.abrir('${p.id}')">${gravandoLive ? '🔴 Live' : 'Live'}</button>`);
+      if (av) acoes.push(`<button class="botao${gravandoLive ? '' : ' fantasma'}" onclick="AV.abrir('${p.id}')">${gravandoLive ? ic('radio') + ' Live' : 'Live'}</button>`);
       if (ocupado) acoes.push(`<button class="botao" onclick="abrirEdicao('${p.id}')">Acompanhar</button>`);
-      else if (p.status === 'revisar') acoes.push(`<button class="botao" onclick="RV.abrir('${p.id}')">✂ Revisar cortes (${p.revisao.sugeridos - p.revisao.gerados})</button>`);
+      else if (p.status === 'revisar') acoes.push(`<button class="botao" onclick="RV.abrir('${p.id}')">${ic('scissors')} Revisar cortes (${p.revisao.sugeridos - p.revisao.gerados})</button>`);
       if (ocupado) {}
-      else if (p.editado && temPecas(p)) acoes.push(`<button class="botao" onclick="abrirPecas('${p.id}')">${p.tipo === 'cortes' ? '▶ Ver cortes' : '🖼 Ver slides'} (${p.pecas.length})</button>`,
-        ...(p.tipo === 'cortes' && p.revisao && p.status !== 'revisar' ? [`<button class="botao fantasma" onclick="RV.abrir('${p.id}')" title="Ajustar começo e fim dos cortes e gerar de novo (sem o Claude)">✂ Revisar</button>`] : []),
+      else if (p.editado && temPecas(p)) acoes.push(`<button class="botao" onclick="abrirPecas('${p.id}')">${p.tipo === 'cortes' ? ic('play') + ' Ver cortes' : ic('image') + ' Ver slides'} (${p.pecas.length})</button>`,
+        ...(p.tipo === 'cortes' && p.revisao && p.status !== 'revisar' ? [`<button class="botao fantasma" onclick="RV.abrir('${p.id}')" title="Ajustar começo e fim dos cortes e gerar de novo (sem o Claude)">${ic('scissors')} Revisar</button>`] : []),
         `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`);
-      else if (p.editado) acoes.push(`<button class="botao" onclick="assistir('${p.id}', '${p.orientacao}')">▶ Assistir</button>`, ...(p.formato === 'animado' || p.tipo === 'animado' ? [`<button class="botao fantasma" onclick="CE.abrir('${p.id}')" title="Linha do tempo das cenas: mudar textos, tempos e ordem, ver antes de gerar; só o que mudou é desenhado de novo">🎬 Editor de cenas</button>`] : []), ...(['somente-video', 'video-narracao'].includes(p.formato) ? [`<button class="botao fantasma" onclick="ED.abrir('${p.id}')" title="Cortar, mover textos, trocar palavra da legenda, zoom: prévia na hora, sem o Claude">🎬 Editor</button>`] : []), `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`, `<button class="botao fantasma" onclick="irPara('thumb'); TH.abrir('${p.id}')" title="Fazer a thumbnail com um quadro deste vídeo">🖼 ${p.thumb ? 'Thumb ✔' : 'Thumbnail'}</button>`);
+      else if (p.editado) acoes.push(`<button class="botao" onclick="assistir('${p.id}', '${p.orientacao}')">${ic('play')} Assistir</button>`, ...(p.formato === 'animado' || p.tipo === 'animado' ? [`<button class="botao fantasma" onclick="CE.abrir('${p.id}')" title="Linha do tempo das cenas: mudar textos, tempos e ordem, ver antes de gerar; só o que mudou é desenhado de novo">${ic('clapperboard')} Editor de cenas</button>`] : []), ...(['somente-video', 'video-narracao'].includes(p.formato) ? [`<button class="botao fantasma" onclick="ED.abrir('${p.id}')" title="Cortar, mover textos, trocar palavra da legenda, zoom: prévia na hora, sem o Claude">${ic('clapperboard')} Editor</button>`] : []), `<button class="botao fantasma" onclick="abrirEdicao('${p.id}')" title="Pedir um ajuste ou só conferir se está ok">Editar / ajustar</button>`, `<button class="botao fantasma" onclick="irPara('thumb'); TH.abrir('${p.id}')" title="Fazer a thumbnail com um quadro deste vídeo">${ic('image')} ${p.thumb ? 'Thumb ' + ic('check') : 'Thumbnail'}</button>`);
       else if (p.status === 'erro') acoes.push(`<button class="botao" onclick="abrirEdicao('${p.id}')">Ver o que houve</button>`);
-      else if (p.temPedido && !['enviando', 'revisar'].includes(p.status)) acoes.push(`<button class="botao" onclick="editarAgora('${p.id}')">✨ Editar agora</button>`);
+      else if (p.temPedido && !['enviando', 'revisar'].includes(p.status)) acoes.push(`<button class="botao" onclick="editarAgora('${p.id}')">${ic('sparkles')} Editar agora</button>`);
       // grade de 2 colunas: botão principal (verde) ocupa a linha toda; sobrou um secundário sozinho = ele também
       const sec = acoes.filter(a => a.includes('botao fantasma'));
       if (sec.length % 2) { const i = acoes.lastIndexOf(sec.at(-1)); acoes[i] = acoes[i].replace('botao fantasma', 'botao fantasma largo'); }
-      const rodape = [`<button onclick="fetch('/api/projetos/${p.id}/abrir',{method:'POST'})" title="Abrir a pasta deste vídeo no Explorer">📁 Abrir pasta</button>`];
-      if (!ocupado) rodape.push(`<button class="excluir" onclick="excluirProjeto('${p.id}')" title="${p.tipo === 'cortes' ? 'Excluir só os cortes (mantém o vídeo longo) ou tudo' : 'Apagar este vídeo e a pasta dele (vai para a Lixeira)'}">🗑 Excluir</button>`);
+      const rodape = [`<button onclick="fetch('/api/projetos/${p.id}/abrir',{method:'POST'})" title="Abrir a pasta deste vídeo no Explorer">${ic('folder-open')} Abrir pasta</button>`];
+      if (!ocupado) rodape.push(`<button class="excluir" onclick="excluirProjeto('${p.id}')" title="${p.tipo === 'cortes' ? 'Excluir só os cortes (mantém o vídeo longo) ou tudo' : 'Apagar este vídeo e a pasta dele (vai para a Lixeira)'}">${ic('trash-2')} Excluir</button>`);
       return `<div class="cartao">
         <span class="status ${p.status}">${p.status === 'na-fila' && p.posicaoFila ? `Na fila (${p.posicaoFila}º)` : NOME_STATUS[p.status] || p.status}</span>
         <h3>${esc(p.titulo)}</h3>
@@ -4960,7 +5062,7 @@ function excluirProjeto(id) {
   $('#ex-opcoes').innerHTML = (temCortes ? `
     <label class="ex-opcao"><input type="radio" name="ex-modo" value="cortes" checked><div><b>Só os cortes</b>
       <small>Apaga ${p.pecas.length ? `os ${p.pecas.length} cortes` : 'os cortes'} e a escolha dos trechos. <b>O vídeo longo e a fala reconhecida ficam</b>: depois é só clicar em
-      <b>✨ Editar agora</b> neste cartão para gerar cortes novos, sem baixar nem transcrever de novo (se veio de um link, ele também aparece em
+      <b>Editar agora</b> neste cartão para gerar cortes novos, sem baixar nem transcrever de novo (se veio de um link, ele também aparece em
       Cortes para Shorts → Já baixados).</small></div></label>` : '') + `
     <label class="ex-opcao"><input type="radio" name="ex-modo" value="tudo" ${temCortes ? '' : 'checked'}><div><b>${temCortes ? 'Tudo' : 'Excluir o vídeo'}</b>
       <small>Apaga a pasta <code>${esc(p.pasta)}</code> inteira: o vídeo original${extra} e tudo o que foi feito nele.</small></div></label>
@@ -5054,7 +5156,7 @@ async function abrirLimpeza() {
     if (!r.ok) throw new Error(plano.erro || 'Não consegui medir.');
   } catch (e) { corpo.innerHTML = ''; erro.textContent = /fetch|network/i.test(e.message) ? sem : e.message; return; }
   if (!plano.bytes) {
-    corpo.innerHTML = `<p style="margin:0">Nada para limpar: os arquivos temporários já estão limpos. ✨</p>${pulados(plano.pulados)}`;
+    corpo.innerHTML = `<p style="margin:0">Nada para limpar: os arquivos temporários já estão limpos.</p>${pulados(plano.pulados)}`;
     return;
   }
   const lista = plano.projetos.slice(0, 8).map(p => `<li><b>${esc(p.nome)}</b>${p.origem === 'exemplos' ? ' <small>(exemplo)</small>' : ''} — ${tamanho(p.bytes)}</li>`).join('')
@@ -5075,7 +5177,7 @@ async function abrirLimpeza() {
       if (r.status === 404 && !d.erro) throw new Error(versaoAntiga);
       if (!r.ok) throw new Error(d.erro || 'Não consegui limpar.');
       btn.textContent = 'Pronto';
-      corpo.innerHTML = `<p style="margin:0;font-size:1.15em">✅ Liberou <b>${tamanho(d.liberados)}</b>.</p>`
+      corpo.innerHTML = `<p style="margin:0;font-size:1.15em">${ic('check-circle')} Liberou <b>${tamanho(d.liberados)}</b>.</p>`
         + (d.falhas.length ? `<p class="dica" style="margin:6px 0 0">${d.falhas.length} ${d.falhas.length === 1 ? 'arquivo estava aberto' : 'arquivos estavam abertos'} em outro programa e ${d.falhas.length === 1 ? 'ficou' : 'ficaram'}: ${d.falhas.slice(0, 5).map(esc).join(', ')}${d.falhas.length > 5 ? '…' : ''}</p>` : '')
         + pulados(d.pulados);
       $('#lp-cancelar').textContent = 'Fechar';
@@ -5227,7 +5329,7 @@ async function editarAgora(id, _titulo, ajuste = '', tipo = 'video') {
 }
 const PE = { id: null, tipo: 'video', timer: null, visto: 0 };
 const naBiblioteca = () => !!$('#tela-biblioteca')?.classList.contains('ativa');
-const ICONE = { claude: '💬', acao: '›', sistema: '•' };
+const ICONE = { claude: ic('message-square'), acao: '›', sistema: '•' };
 const hora = ms => new Date(ms).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
 const duracao = ms => { const s = Math.round(ms / 1000); return s < 60 ? `${s} s` : `${Math.floor(s / 60)} min ${String(s % 60).padStart(2, '0')} s`; };
 function abrirEdicao(id, tipo = 'video') {
@@ -5288,10 +5390,10 @@ async function atualizarEdicao() {
   const acoes = [];
   if (ocupado) acoes.push('<button class="botao fantasma" id="pe-cancelar">Cancelar edição</button>');
   else {
-    if (temVideo && ehEstilo) acoes.push(`<a class="botao fantasma" href="/estilos-importados/${id}/exemplo.mp4?baixar">Baixar exemplo</a>`, `<button class="botao fantasma" id="pe-assistir">▶ Ver exemplo</button>`, '<button class="botao fantasma" id="pe-conferir" title="O Claude confere se o estilo está completo e funcionando (não refaz)">✔ Conferir se está ok</button>', '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
-    else if (temVideo && proj && temPecas(proj)) acoes.push(`<button class="botao fantasma" onclick="abrirPecas('${id}')">${proj.tipo === 'cortes' ? '▶ Ver cortes' : '🖼 Ver slides'}</button>`, '<button class="botao fantasma" id="pe-conferir" title="O Claude confere o resultado e o pedido. Só refaz se achar problema.">✔ Conferir se está ok</button>', '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
-    else if (temVideo) acoes.push(`<a class="botao fantasma" href="/projetos/${id}/legenda.srt?baixar">Baixar legenda .srt</a>`, `<a class="botao fantasma" href="/projetos/${id}/video_editado.mp4?baixar">Baixar vídeo</a>`, `<button class="botao fantasma" id="pe-assistir">▶ Assistir</button>`, '<button class="botao fantasma" id="pe-conferir" title="O Claude confere formato, volume, legenda e o pedido. Só refaz se achar problema.">✔ Conferir se está ok</button>', '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
-    if (status === 'erro' || (!temVideo && status === 'aguardando')) acoes.push(`<button class="botao" id="pe-de-novo">${status === 'erro' ? 'Tentar de novo' : ehEstilo ? '✨ Criar estilo agora' : '✨ Editar agora'}</button>`);
+    if (temVideo && ehEstilo) acoes.push(`<a class="botao fantasma" href="/estilos-importados/${id}/exemplo.mp4?baixar">Baixar exemplo</a>`, `<button class="botao fantasma" id="pe-assistir">${ic('play')} Ver exemplo</button>`, `<button class="botao fantasma" id="pe-conferir" title="O Claude confere se o estilo está completo e funcionando (não refaz)">${ic('check')} Conferir se está ok</button>`, '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
+    else if (temVideo && proj && temPecas(proj)) acoes.push(`<button class="botao fantasma" onclick="abrirPecas('${id}')">${proj.tipo === 'cortes' ? ic('play') + ' Ver cortes' : ic('image') + ' Ver slides'}</button>`, `<button class="botao fantasma" id="pe-conferir" title="O Claude confere o resultado e o pedido. Só refaz se achar problema.">${ic('check')} Conferir se está ok</button>`, '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
+    else if (temVideo) acoes.push(`<a class="botao fantasma" href="/projetos/${id}/legenda.srt?baixar">Baixar legenda .srt</a>`, `<a class="botao fantasma" href="/projetos/${id}/video_editado.mp4?baixar">Baixar vídeo</a>`, `<button class="botao fantasma" id="pe-assistir">${ic('play')} Assistir</button>`, `<button class="botao fantasma" id="pe-conferir" title="O Claude confere formato, volume, legenda e o pedido. Só refaz se achar problema.">${ic('check')} Conferir se está ok</button>`, '<button class="botao" id="pe-enviar-ajuste">Fazer o ajuste</button>');
+    if (status === 'erro' || (!temVideo && status === 'aguardando')) acoes.push(`<button class="botao" id="pe-de-novo">${status === 'erro' ? 'Tentar de novo' : ehEstilo ? ic('sparkles') + ' Criar estilo agora' : ic('sparkles') + ' Editar agora'}</button>`);
   }
   $('#pe-acoes').innerHTML = acoes.join('');
   $('#pe-cancelar') && ($('#pe-cancelar').onclick = async () => { if (confirm(ehEstilo ? 'Cancelar a criação deste estilo?' : 'Cancelar a edição deste vídeo?')) { await fetch(`${base}/cancelar`, { method: 'POST' }); atualizarEdicao(); } });

@@ -150,7 +150,7 @@ const CE = (() => {
         <div class="ed-ajuda"><b>Como usar</b>
           <span>Clique numa cena para mudar os textos, a duração e a transição</span>
           <span>Puxe a borda direita de uma cena para mudar quanto ela dura${narrado() ? ' (com narração, muda só a troca entre ela e a próxima: a fala continua no lugar)' : ''}</span>
-          <span><b>🖼 Ver a cena</b> desenha um quadro com as suas mudanças · <b>▶ Prévia de 10 s</b> desenha um trecho curto</span>
+          <span><b>${ic('image')} Ver a cena</b> desenha um quadro com as suas mudanças · <b>${ic('play')} Prévia de 10 s</b> desenha um trecho curto</span>
           <span>A faixa <b>Refazer</b> mostra os pedaços de 5 s que vão ser desenhados de novo: o resto do vídeo é aproveitado</span>
           <span><kbd>espaço</kbd> toca/pausa · <kbd>Delete</kbd> apaga a cena · <kbd>Ctrl+Z</kbd> desfaz</span></div>`;
       return;
@@ -176,7 +176,7 @@ const CE = (() => {
       const ext = c.tipo === 'video' ? /\.(mp4|mov|webm|m4v)$/i : /\.(png|jpe?g|webp|gif|svg)$/i;
       const opc = [...new Set([c.arquivo, ...E.materiais.filter((f) => ext.test(f))].filter(Boolean))];
       campos.unshift(`<label class="rotulo">${c.tipo === 'video' ? 'Vídeo' : 'Imagem'}</label><select class="campo" data-arq="1">${opc.map((f) => `<option ${f === c.arquivo ? 'selected' : ''}>${esc(f)}</option>`).join('')}</select>
-        ${typeof BM !== 'undefined' ? `<button class="botao fantasma ce-mini-bt" id="ce-buscar-midia">🔎 Buscar no banco de mídia</button>` : ''}`);
+        ${typeof BM !== 'undefined' ? `<button class="botao fantasma ce-mini-bt" id="ce-buscar-midia">${ic('search')} Buscar no banco de mídia</button>` : ''}`);
     }
     const trs = Object.keys(E.transicoes || {});
     p.innerHTML = `<h3>Cena ${i + 1} · ${esc(c.tipo)}</h3><p class="dica" style="margin:0 0 4px">${fmt(T.ini)} → ${fmt(T.fim)}${narrado() ? ' · segue a narração' : ''}</p>
@@ -185,11 +185,11 @@ const CE = (() => {
       <div class="linha-2"><div><label class="rotulo">Duração (s)</label><input class="campo" type="number" step="0.1" min="0.6" id="ce-dur" value="${(T.fim - T.ini).toFixed(2)}"></div>
       <div><label class="rotulo">Transição de entrada</label><select class="campo" id="ce-tr"><option value="">(a do vídeo)</option>${trs.map((t) => `<option value="${t}" ${c.transicao === t ? 'selected' : ''}>${esc(E.transicoes[t]?.nome || t)}</option>`).join('')}</select></div></div>
       <div class="ed-botoes">
-        <button class="botao fantasma" id="ce-ver">🖼 Ver a cena</button>
-        <button class="botao fantasma" id="ce-dup" title="${narrado() ? 'Divide o tempo desta cena em duas (a fala continua no lugar)' : 'Põe uma cópia logo depois'}">${narrado() ? '✂ Dividir em duas' : '⧉ Duplicar'}</button>
+        <button class="botao fantasma" id="ce-ver">${ic('image')} Ver a cena</button>
+        <button class="botao fantasma" id="ce-dup" title="${narrado() ? 'Divide o tempo desta cena em duas (a fala continua no lugar)' : 'Põe uma cópia logo depois'}">${narrado() ? `${ic('scissors')} Dividir em duas` : `${ic('copy')} Duplicar`}</button>
         <button class="botao fantasma" id="ce-cima" ${podeMover() && i > 0 ? '' : 'disabled'} title="${podeMover() ? 'Mover para antes' : 'Com narração (ou tempos fixos) a ordem segue a fala'}">↑</button>
         <button class="botao fantasma" id="ce-baixo" ${podeMover() && i < S.cenas.length - 1 ? '' : 'disabled'} title="${podeMover() ? 'Mover para depois' : 'Com narração (ou tempos fixos) a ordem segue a fala'}">↓</button>
-        <button class="botao fantasma ed-apagar" id="ce-apagar" style="margin-top:0">🗑 Apagar</button>
+        <button class="botao fantasma ed-apagar" id="ce-apagar" style="margin-top:0">${ic('trash-2')} Apagar</button>
       </div>
       <label class="rotulo">Cena nova depois desta</label>
       <div class="ce-novas">${Object.keys(MODELOS).map((k) => `<button class="botao fantasma" data-novo="${k}">+ ${k}</button>`).join('')}</div>
@@ -287,9 +287,9 @@ const CE = (() => {
       v().dataset.previa = '1'; v().src = j.arquivo; v().play().catch(() => {});
       $c('#ce-quadro').classList.add('escondido');
       $c('#ce-aviso-palco').innerHTML = `Prévia de 10 s (sem legenda, música e efeitos) <button class="botao fantasma" id="ce-volta">Voltar ao vídeo</button>`; $c('#ce-aviso-palco').classList.remove('escondido');
-      $c('#ce-volta').onclick = voltarAoVideo; status('✔ Prévia pronta');
+      $c('#ce-volta').onclick = voltarAoVideo; status(`${ic('check')} Prévia pronta`);
     }
-    if (j.pronto && j.tipo === 'aplicar') { await carregar(); status(`✔ Vídeo gerado (${esc(j.etapa.replace('Pronto em ', ''))}). <a href="#" id="ce-ver-pronto">▶ Ver o vídeo pronto</a>`); $c('#ce-ver-pronto').onclick = (e) => { e.preventDefault(); fechar(true); assistir(id, E.horizontal ? 'horizontal' : 'vertical'); }; }
+    if (j.pronto && j.tipo === 'aplicar') { await carregar(); status(`${ic('check')} Vídeo gerado (${esc(j.etapa.replace('Pronto em ', ''))}). <a href="#" id="ce-ver-pronto">${ic('play')} Ver o vídeo pronto</a>`); $c('#ce-ver-pronto').onclick = (e) => { e.preventDefault(); fechar(true); assistir(id, E.horizontal ? 'horizontal' : 'vertical'); }; }
   }
   async function carregar() {
     status('<span class="girando"></span> Carregando as cenas…');

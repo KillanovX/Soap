@@ -43,7 +43,7 @@ const CT = (() => {
     const alvo = $('#c-baixados');
     alvo.innerHTML = '<small style="color:var(--texto-3)">Procurando…</small>';
     try { baixados = await (await fetch('/api/baixados')).json(); } catch { baixados = []; }
-    if (!baixados.length) { alvo.innerHTML = '<div class="vazio">Nenhum vídeo baixado ainda. Use a opção 🔗 Link.</div>'; return; }
+    if (!baixados.length) { alvo.innerHTML = '<div class="vazio">Nenhum vídeo baixado ainda. Use a opção Link.</div>'; return; }
     alvo.innerHTML = baixados.map((v) => `<button class="c-baixado${link.projeto === v.id ? ' sel' : ''}" data-id="${esc(v.id)}">
         <b>${esc(v.titulo)}</b>
         <small>${esc([v.origem?.canal, v.origem?.plataforma].filter(Boolean).join(' · '))}${v.origem ? ' · ' : ''}${hms(v.duracao)} · ${tamanhoTxt(v.tamanho)} · baixado em ${new Date(v.em).toLocaleDateString('pt-BR')}</small>
@@ -156,8 +156,8 @@ const CT = (() => {
     $('#c-baixar-cancelar').classList.add('escondido');
     if (d.status === 'pronto') {
       link.baixado = true;
-      $('#c-baixar').textContent = '✔ Vídeo baixado';
-      $('#c-progresso-txt').textContent = '✔ Baixado. Agora marque a webcam (passo 3, se for live) e envie.';
+      $('#c-baixar').innerHTML = ic('check') + ' Vídeo baixado';
+      $('#c-progresso-txt').innerHTML = ic('check') + ' Baixado. Agora marque a webcam (passo 3, se for live) e envie.';
       carregarQuadro(); validar();
     } else { ['#c-link', '#c-de', '#c-ate'].forEach((s) => ($(s).disabled = false)); $('#c-baixar').disabled = false; }
   }
@@ -358,7 +358,7 @@ const KR = (() => {
     mats.forEach((m, i) => {
       const el = document.createElement('div');
       el.className = 'arquivo imagem';
-      el.innerHTML = `<div class="miniatura"><img src="${m.url}" alt=""></div><div class="arq-info"><div class="arq-nome">${esc(m.arquivo.name)}</div><div class="arq-meta">materiais/${esc(m.arquivo.name)}</div><div class="barra escondido"><i></i></div></div><button class="remover" title="Remover">✕</button>`;
+      el.innerHTML = `<div class="miniatura"><img src="${m.url}" alt=""></div><div class="arq-info"><div class="arq-nome">${esc(m.arquivo.name)}</div><div class="arq-meta">materiais/${esc(m.arquivo.name)}</div><div class="barra escondido"><i></i></div></div><button class="remover" title="Remover">${ic('x')}</button>`;
       $('.remover', el).onclick = () => { URL.revokeObjectURL(m.url); mats.splice(i, 1); desenharMats(); };
       m.barra = $('.barra', el);
       $('#k-lista').append(el);
@@ -453,7 +453,7 @@ async function abrirPecas(id) {
         <a class="botao" href="${url(x.arquivo, true)}">Baixar</a>
         <a class="botao fantasma" href="${url(x.srt, true)}" title="Legenda para subir na plataforma">.srt</a>
         <button class="botao fantasma" data-copiar="${esc(x.txt)}" title="Título, legenda do post e hashtags">Copiar texto</button>
-        <button class="botao fantasma" data-ajustar="${i}" title="Pedir uma mudança só neste corte">✎ Ajustar</button>
+        <button class="botao fantasma" data-ajustar="${i}" title="Pedir uma mudança só neste corte">${ic('pencil')} Ajustar</button>
       </div>
       <div class="pc-ajuste escondido" data-ajuste="${i}">
         <div class="pc-rapidos">${AJUSTES_RAPIDOS.map((r) => `<button class="chip" type="button">${esc(r)}</button>`).join('')}</div>
@@ -466,7 +466,7 @@ async function abrirPecas(id) {
       <div class="pc-botoes"><b>${i + 1}</b><a class="botao fantasma" href="${url(x.arquivo, true)}">Baixar</a></div>
     </div>`).join('') || '<div class="vazio">Nada gerado ainda.</div>';
   const acoes = [`<button class="botao fantasma" onclick="fetch('/api/projetos/${id}/abrir',{method:'POST'})">Abrir pasta</button>`];
-  if (cortes) acoes.unshift(`<button class="botao fantasma" onclick="fecharPecas(); RV.abrir('${id}')" title="Ajustar começo e fim e gerar de novo sem o Claude">✂ Revisar tempos</button>`);
+  if (cortes) acoes.unshift(`<button class="botao fantasma" onclick="fecharPecas(); RV.abrir('${id}')" title="Ajustar começo e fim e gerar de novo sem o Claude">${ic('scissors')} Revisar tempos</button>`);
   if (cortes) acoes.unshift(`<span class="pc-mais"><select class="campo" id="pc-mais-n"><option value="5">5</option><option value="10" selected>10</option><option value="15">15</option></select><button class="botao" id="pc-mais" title="O Claude procura mais momentos na live, sem repetir os cortes que já existem">+ Gerar mais cortes</button></span>`);
   if (!cortes) acoes.unshift('<button class="botao fantasma" data-copiar="carrossel/legenda-post.txt">Copiar legenda do post</button>', '<button class="botao" id="pc-todos">Baixar todos</button>');
   $('#pc-acoes').innerHTML = acoes.join('');
@@ -475,7 +475,7 @@ async function abrirPecas(id) {
       try {
         const txt = await (await fetch(url(b.dataset.copiar))).text();
         await navigator.clipboard.writeText(txt);
-        const antes = b.textContent; b.textContent = 'Copiado ✔'; setTimeout(() => { b.textContent = antes; }, 1500);
+        const antes = b.textContent; b.innerHTML = 'Copiado ' + ic('check'); setTimeout(() => { b.textContent = antes; }, 1500);
       } catch { b.textContent = 'Não deu para copiar'; }
     };
   });
@@ -997,7 +997,7 @@ const TH = (() => {
   // a alça de mudar o tamanho fica no canto de baixo à direita do borrão escolhido
   const alcaBorrao = () => { const c = st.borSel >= 0 && caixas['B' + st.borSel]; if (!c) return null; const r = Math.min(W(), H()) * 0.022; return [c[0] + c[2] - r, c[1] + c[3] - r, r * 2, r * 2]; };
   function listarBorroes() {
-    $('#th-borroes').innerHTML = st.borroes.map((b, i) => `<button type="button" class="chip${i === st.borSel ? ' sel' : ''}" data-i="${i}">${{ desfoque: '💧', pixel: '▦', tarja: '▬' }[b.tipo] || ''} Borrão ${i + 1}</button>`).join('')
+    $('#th-borroes').innerHTML = st.borroes.map((b, i) => `<button type="button" class="chip${i === st.borSel ? ' sel' : ''}" data-i="${i}">${{ desfoque: ic('droplet'), pixel: ic('grid'), tarja: ic('square') }[b.tipo] || ''} Borrão ${i + 1}</button>`).join('')
       + '<button type="button" class="chip th-mais" data-i="novo">＋ Borrar uma área</button>';
   }
   function escolherBorrao(i) {
@@ -1487,7 +1487,7 @@ const TH = (() => {
     try {
       const r = await fetch(`/api/thumbs?projeto=${encodeURIComponent(st.projeto)}&nome=${encodeURIComponent(v('#th-linha1') || 'thumbnail')}&formato=${st.fmt}`, { method: 'PUT', body: await png() });
       const d = await r.json(); if (!r.ok) throw new Error(d.erro);
-      msg(`✔ Salva em <b>projetos\\${esc(d.arquivo)}</b> · <a href="#" id="th-abrir">mostrar na pasta</a>${st.projeto && st.fmt === '16x9' ? ' · entra sozinha no Upload do YouTube' : ''}`);
+      msg(`${ic('check')} Salva em <b>projetos\\${esc(d.arquivo)}</b> · <a href="#" id="th-abrir">mostrar na pasta</a>${st.projeto && st.fmt === '16x9' ? ' · entra sozinha no Upload do YouTube' : ''}`);
       $('#th-abrir').onclick = (e) => { e.preventDefault(); fetch('/api/thumbs/abrir', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ arquivo: d.arquivo }) }); };
       if (st.projeto) { const p = PROJETOS.find((x) => x.id === st.projeto); if (p && st.fmt === '16x9') p.thumb = 'thumb.jpg'; }
     } catch (e) { msg(esc(e.message), true); }
@@ -1654,7 +1654,7 @@ const GR = (() => {
 const AV = (() => {
   let id = null, timer = null;
   const min = (s) => { s = Math.round(s || 0); return s >= 3600 ? `${Math.floor(s / 3600)} h ${String(Math.floor(s % 3600 / 60)).padStart(2, '0')} min` : `${Math.floor(s / 60)} min`; };
-  const ST = { gravando: '🔴 Gravando', encerrando: 'Terminando (reconhecendo o resto da fala e juntando)', encerrada: 'Live gravada', parado: 'Gravação parou (programa fechado)', erro: 'Erro' };
+  const ST = { gravando: 'Gravando', encerrando: 'Terminando (reconhecendo o resto da fala e juntando)', encerrada: 'Live gravada', parado: 'Gravação parou (programa fechado)', erro: 'Erro' };
   const FREQ = { 30: 'cortes a cada 30 min', 60: 'cortes a cada 1 hora', 0: 'cortes quando você pedir', fim: 'cortes quando a live acabar' };
   function resumo(e) {
     if (!e?.status) return 'Começando…';
@@ -1674,7 +1674,7 @@ const AV = (() => {
     $('#av-dica').textContent = e.status === 'parado' ? 'O programa foi fechado durante a live. Se ela ainda estiver no ar, clique em "Continuar gravando" (o que já foi gravado fica).'
       : `Trecho novo, ainda sem corte: ${min(novo)}. ${e.juntando ? 'Preparando a gravação para os cortes…' : ''}`;
     const ac = [];
-    ac.push(`<button class="botao" id="av-cortar" ${novo < 60 || e.juntando ? 'disabled' : ''} title="O Claude faz cortes só do trecho novo">✨ Gerar cortes agora</button>`);
+    ac.push(`<button class="botao" id="av-cortar" ${novo < 60 || e.juntando ? 'disabled' : ''} title="O Claude faz cortes só do trecho novo">${ic('sparkles')} Gerar cortes agora</button>`);
     if (e.cortes) ac.push(`<button class="botao fantasma" onclick="AV.fechar(); abrirPecas('${id}')">▶ Ver cortes (${e.cortes})</button>`);
     if (['gravando'].includes(e.status)) ac.push('<button class="botao fantasma" id="av-parar">Parar de gravar</button>');
     if (e.status === 'parado' || e.status === 'erro') ac.push('<button class="botao fantasma" id="av-continuar">Continuar gravando</button>');
@@ -1732,7 +1732,7 @@ const RV = (() => {
       return `<div class="rv-item ${i === sel ? 'sel' : ''} ${c.descartado ? 'descartado' : ''}" data-i="${i}">
         <label class="rv-aprova" title="Aprovar ou descartar"><input type="checkbox" ${c.descartado ? '' : 'checked'} data-aprova="${i}"></label>
         <div class="rv-item-info"><b>${typeof c.n === 'number' ? c.n + '. ' : ''}${esc(c.titulo)}</b>
-          <small>${c.trechos ? `⚡ ${c.trechos.length} trechos juntos` : mm(c.inicio)} · ${durDe(c).toFixed(0)} s${c.nota ? ` · nota ${c.nota}` : ''}</small>
+          <small>${c.trechos ? `${ic('zap')} ${c.trechos.length} trechos juntos` : mm(c.inicio)} · ${durDe(c).toFixed(0)} s${c.nota ? ` · nota ${c.nota}` : ''}</small>
           ${c.motivo ? `<small class="rv-motivo">${esc(c.motivo)}</small>` : ''}
           <span class="rv-st ${cls}">${rot}</span></div>
       </div>`;
@@ -1760,7 +1760,7 @@ const RV = (() => {
     const dur = durDe(c0);
     const abas = c0.trechos ? `<div class="rv-trechos">${c0.trechos.map((q, i) => `<button class="chip ${i === selT ? 'sel' : ''}" data-tr="${i}" title="${mm(q.inicio)}–${mm(q.fim)}">Trecho ${i + 1} · ${(q.fim - q.inicio).toFixed(1)} s</button>`).join('')}
         <button class="chip" id="rv-tr-mais" title="Novo trecho no ponto atual do vídeo (8 s)">＋ Trecho aqui</button>
-        ${c0.trechos.length > 2 ? '<button class="chip" id="rv-tr-tirar" title="Tirar este trecho do vídeo de melhores momentos">✕ Tirar este trecho</button>' : ''}
+        ${c0.trechos.length > 2 ? `<button class="chip" id="rv-tr-tirar" title="Tirar este trecho do vídeo de melhores momentos">${ic('x')} Tirar este trecho</button>` : ''}
         ${selT > 0 ? '<button class="chip" id="rv-tr-antes" title="Passar este trecho para antes do anterior">◀ Mover</button>' : ''}${selT < c0.trechos.length - 1 ? '<button class="chip" id="rv-tr-depois" title="Passar este trecho para depois do seguinte">Mover ▶</button>' : ''}</div>` : '';
     $('#rv-editor').innerHTML = `
       <input class="campo rv-titulo-campo" id="rv-tit" maxlength="90" value="${esc(c0.titulo)}" placeholder="Título do corte">${abas}
@@ -1850,7 +1850,7 @@ const RV = (() => {
     d.job = j; botoes();
     if (j.rodando) { $('#rv-status').innerHTML = `<span class="girando"></span> Gerando ${j.feitos + 1} de ${j.total}${j.atual ? ' · ' + esc(j.atual) : ''}…`; timerJob = setTimeout(acompanhar, 2000); return; }
     { const r = await fetch(`/api/projetos/${id}/revisao`); if (r.ok) { d = await r.json(); desenhar(); } } // lista atualizada antes do aviso
-    $('#rv-status').innerHTML = j.erro ? `<span style="color:var(--vermelho)">${esc(j.erro)}</span>` : j.total ? `✔ ${j.feitos} corte(s) gerado(s). <a href="#" id="rv-ver">Ver cortes</a>` : '';
+    $('#rv-status').innerHTML = j.erro ? `<span style="color:var(--vermelho)">${esc(j.erro)}</span>` : j.total ? `${ic('check')} ${j.feitos} corte(s) gerado(s). <a href="#" id="rv-ver">Ver cortes</a>` : '';
     $('#rv-ver') && ($('#rv-ver').onclick = (e) => { e.preventDefault(); fechar(); abrirPecas(id); });
   }
   function fechar() {
@@ -1906,7 +1906,7 @@ const MK = (() => {
     $(sel).value = valor || '';
   }
   function desenharLista() {
-    $('#mk-lista').innerHTML = marcas.map((m) => `<button class="chip ${atual?.id === m.id ? 'sel' : ''}" data-id="${esc(m.id)}"><i style="background:${m.cores.primaria}"></i>${esc(m.nome)}${m.padrao ? ' ★' : ''}</button>`).join('') || '<span class="dica" style="margin:0">Nenhuma marca ainda: crie a primeira abaixo.</span>';
+    $('#mk-lista').innerHTML = marcas.map((m) => `<button class="chip ${atual?.id === m.id ? 'sel' : ''}" data-id="${esc(m.id)}"><i style="background:${m.cores.primaria}"></i>${esc(m.nome)}${m.padrao ? ' ' + ic('star-fill') : ''}</button>`).join('') || '<span class="dica" style="margin:0">Nenhuma marca ainda: crie a primeira abaixo.</span>';
   }
   function preencher(m) {
     atual = m;
@@ -1924,7 +1924,7 @@ const MK = (() => {
     for (const p of ['logo', 'intro', 'outro']) {
       const tem = !!m?.[p];
       $('#mk-' + p + '-tirar').classList.toggle('escondido', !tem);
-      if (p !== 'logo') $('#mk-' + p + '-txt').textContent = tem ? '✔ enviada' : (p === 'intro' ? 'nenhuma' : 'nenhum');
+      if (p !== 'logo') $('#mk-' + p + '-txt').textContent = tem ? 'Enviada' : (p === 'intro' ? 'nenhuma' : 'nenhum');
     }
     $('#mk-apagar').classList.toggle('escondido', !m);
     // ainda não salva: arquivos só depois de salvar (a pasta da marca precisa existir)
@@ -1967,14 +1967,14 @@ const MK = (() => {
   async function salvar() {
     const r = await fetch('/api/marcas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(dados()) });
     const x = await r.json(); if (!r.ok) { $('#mk-msg').textContent = x.erro; return; }
-    await lista(); preencher(marcas.find((m) => m.id === x.id)); $('#mk-msg').textContent = '✔ Salva.'; atualizarSelects();
+    await lista(); preencher(marcas.find((m) => m.id === x.id)); $('#mk-msg').textContent = 'Salva.'; atualizarSelects();
   }
   async function enviarArquivo(papel, arquivo) {
     if (!atual) return;
     $('#mk-msg').textContent = 'Enviando…';
     const r = await fetch(`/api/marcas/${atual.id}/arquivo?papel=${papel}&nome=${encodeURIComponent(arquivo.name)}`, { method: 'PUT', body: arquivo });
     const x = await r.json(); if (!r.ok) { $('#mk-msg').textContent = x.erro; return; }
-    await lista(); preencher(marcas.find((m) => m.id === x.id)); $('#mk-msg').textContent = '✔ Enviado.';
+    await lista(); preencher(marcas.find((m) => m.id === x.id)); $('#mk-msg').textContent = 'Enviado.';
   }
   async function tirarArquivo(papel) { const r = await fetch(`/api/marcas/${atual.id}/arquivo?papel=${papel}`, { method: 'DELETE' }); if (r.ok) { await lista(); preencher(marcas.find((m) => m.id === atual.id)); } }
   // em cada formulário com "Enviar": escolher a marca (a padrão vem marcada)
@@ -2061,10 +2061,10 @@ const SN = (() => {
         <div class="sn-progresso"><i></i></div><div class="sn-tempo"></div>
         ${x.programa ? '' : `<div class="sn-acoes">
           <label title="Volume no vídeo (100% = igual aos outros)">Volume <input type="range" class="sn-vol" min="10" max="300" step="5" value="${x.volume ?? 100}"><span>${x.volume ?? 100}%</span></label>
-          <button class="botao fantasma sn-renomear" title="Mudar o nome que aparece">✎ Nome</button>
-          <button class="botao fantasma sn-apagar" title="Tirar da biblioteca (o arquivo vai para a Lixeira)">🗑</button>
+          <button class="botao fantasma sn-renomear" title="Mudar o nome que aparece">${ic('pencil')} Nome</button>
+          <button class="botao fantasma sn-apagar" title="Tirar da biblioteca (o arquivo vai para a Lixeira)">${ic('trash-2')}</button>
         </div>
-        ${x.licenca ? `<div class="sn-meta" title="Licença / de onde veio">⚖ ${esc(x.licenca)}</div>` : ''}`}
+        ${x.licenca ? `<div class="sn-meta" title="Licença / de onde veio">${ic('scale')} ${esc(x.licenca)}</div>` : ''}`}
       </div>
     </div>`;
   }
@@ -2199,9 +2199,9 @@ const AT = (() => {
       if (baixandoAgora) $('#at-barra i').style.width = (bx.total ? Math.round(100 * bx.baixado / bx.total) : 5) + '%';
       $('#at-resumo').textContent = prep
         ? `Pronta para instalar: ${prep.resumo.adicionar} arquivos novos, ${prep.resumo.trocar} atualizados, ${prep.resumo.apagar} removidos.${prep.dependencias ? ' As bibliotecas mudaram: precisa de internet na hora de atualizar.' : ''}`
-        : baixandoAgora ? `Baixando… ${mb(bx.baixado)}${bx.total ? ' de ' + mb(bx.total) : ''}` : bx?.erro ? '⚠ ' + bx.erro : on?.tamanho ? `Tamanho: ${mb(on.tamanho)}` : '';
+        : baixandoAgora ? `Baixando… ${mb(bx.baixado)}${bx.total ? ' de ' + mb(bx.total) : ''}` : bx?.erro ? 'Erro: ' + bx.erro : on?.tamanho ? `Tamanho: ${mb(on.tamanho)}` : '';
       mostra('#at-conflitos', !!prep?.conflitos?.length);
-      if (prep?.conflitos?.length) $('#at-conflitos').innerHTML = `⚠ ${prep.conflitos.length} arquivo(s) do programa foram mudados neste computador (em geral, estilos que você criou). A versão nova entra e a sua fica guardada; depois é só pedir ao Claude para trazer suas mudanças de volta.`;
+      if (prep?.conflitos?.length) $('#at-conflitos').innerHTML = `${ic('alert-triangle')} ${prep.conflitos.length} arquivo(s) do programa foram mudados neste computador (em geral, estilos que você criou). A versão nova entra e a sua fica guardada; depois é só pedir ao Claude para trazer suas mudanças de volta.`;
       mostra('#at-baixar', !prep && !baixandoAgora);
       $('#at-baixar').textContent = bx?.erro ? 'Tentar de novo' : 'Baixar';
       mostra('#at-aplicar', !!prep);
@@ -2212,16 +2212,16 @@ const AT = (() => {
     mostra('#at-ultima', !!u);
     if (u) {
       $('#at-ultima-txt').innerHTML = `<p>${esc(u.de)} → <b>${esc(u.rotulo || u.para)}</b> em ${dia(u.em)}.</p>`
-        + (u.dependencias === false ? '<div class="aviso">⚠ As bibliotecas não foram instaladas. Feche o programa e rode o "Instalar VolktraEditor.bat".</div>' : '');
+        + (u.dependencias === false ? `<div class="aviso">${ic('alert-triangle')} As bibliotecas não foram instaladas. Feche o programa e rode o "Instalar VolktraEditor.bat".</div>` : '');
       const m = d.mescla;
       mostra('#at-mescla', !!m);
       if (m) {
         const e = m.estado, rodando = ['editando', 'na-fila'].includes(e?.status);
         $('#at-mescla-aviso').textContent = e?.status === 'pronto'
-          ? '✔ O Claude trouxe suas mudanças de volta. Confira seus estilos em "Estilos de vídeo".'
+          ? 'O Claude trouxe suas mudanças de volta. Confira seus estilos em "Estilos de vídeo".'
           : `${u.conflitos.length} arquivo(s) tinham mudanças suas (${u.conflitos.slice(0, 4).join(', ')}${u.conflitos.length > 4 ? '…' : ''}). A versão nova está instalada; a sua ficou guardada em ${u.pastaMescla}.`;
         mostra('#at-mesclar', !rodando && e?.status !== 'pronto');
-        $('#at-mesclar').textContent = e?.status === 'erro' ? '🔀 Tentar de novo' : '🔀 Trazer minhas mudanças de volta';
+        $('#at-mesclar').innerHTML = ic('git-merge') + (e?.status === 'erro' ? ' Tentar de novo' : ' Trazer minhas mudanças de volta');
         mostra('#at-mesclar-parar', rodando);
         const etapas = e?.etapas || [];
         mostra('#at-etapas', !!etapas.length && e?.status !== 'pronto');

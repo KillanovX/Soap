@@ -257,6 +257,11 @@ Os detalhes de cada área ficam fora deste arquivo (para ele não pesar em todo 
 - YouTube: **só APIs oficiais**, credenciais do próprio cliente, tokens só no cofre; nada é publicado sem o usuário confirmar.
 - **Todo `.bat` precisa de quebra de linha CRLF.**
 
+## Design system
+- Seguir `DESIGN.md` na raiz do repositório (Prisma) para cores, tipografia (`Sora` 500 para títulos, `Inter` 380/500/600 para UI/corpo), espaçamentos, formas (`9999px` pill em botões, `18px` em cards) e componentes, usando os tokens exportados em `interface\publico\design-tokens.css` e `interface\publico\tema.css` (`var(--...)`) — evitar valores fixos de cor/fonte em telas novas.
+- O tema padrão é **Prisma Claro**, com alternância para **Escuro Clássico** em **Configurações** (`data-tema="prisma" | "escuro"`, salvo em `localStorage`). Palcos de mídia/vídeo, timeline e prévias de legenda/estilo permanecem com fundo escuro em ambos os temas para preservar contraste.
+- Usar ícones SVG no estilo Lucide (`lucide.js` / `lucideIcon(...)`) em vez de emojis na interface.
+
 ## Convenções
 - Idioma de comunicação com o usuário: português (Brasil).
 - Manter as versões fixadas acima (three.js r170, Playwright 1.48.2, ffmpeg-static 5.2.0,
