@@ -30,6 +30,7 @@ import { rotasPerfis } from './roteiro-perfis.mjs';
 import { criarGerenciadorChaves } from './chaves-api.mjs';
 import { criarArmazemRoteiros } from './roteiros-salvos.mjs';
 import { criarGerenciadorNarracoes } from './narracoes.mjs';
+import { criarCatalogoExplainer } from './explainer-catalogo.mjs';
 import { criarEditorTela } from './editor-tela.mjs';
 import { criarEditorCenas } from './editor-cenas.mjs';
 import { criarMidia } from './midia.mjs';
@@ -117,6 +118,7 @@ const atualizacoes = criarAtualizacoes({ RAIZ, lerCorpo, json, trabalhoRodando: 
 const chavesApi = criarGerenciadorChaves();
 const roteirosSalvos = criarArmazemRoteiros();
 const narracoes = criarGerenciadorNarracoes({ chavesApi, enviarArquivo: (...a) => enviarArquivo(...a) });
+const explainerCatalogo = criarCatalogoExplainer({ RAIZ, raiz: RAIZ, enviarArquivo: (...a) => enviarArquivo(...a) });
 
 const TIPOS = {
   '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
@@ -613,10 +615,11 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 200, { paletas: v.PALETAS, padrao: v.PALETA_PADRAO, estilos, excluidos, estiloPadrao: v.ESTILO_PADRAO, transicoes: v.TRANSICOES });
     }
 
-    // ---------- API: chaves API (DPAPI) + roteiros salvos + narrações geradas + perfis ----------
+    // ---------- API: chaves API (DPAPI) + roteiros salvos + narrações + catálogo explainer + perfis ----------
     if (await chavesApi.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await roteirosSalvos.rotas(req, res, rota, { json, lerCorpo })) return;
     if (await narracoes.rotas(req, res, rota, { json, lerCorpo, url })) return;
+    if (await explainerCatalogo.rotas(req, res, rota, { json })) return;
     if (await rotasPerfis(req, res, rota, { json, lerCorpo })) return;
     // ---------- API: gerador de roteiro (o roteiro não é guardado; o texto só volta para a tela) ----------
     if (rota === '/api/roteiro' && req.method === 'POST') {
@@ -800,7 +803,11 @@ const servidor = http.createServer(async (req, res) => {
         return json(res, 400, { erro: 'Escolha o formato da edição.' });
       // estilo/transição que este servidor não conhece = servidor aberto antes de o estilo existir:
       // avisar em vez de trocar escondido pelo padrão (foi o que aconteceu com video-iphone/iphone3 em 11/11/2026)
-      if (dados.formato === 'animado' && dados.estilo && dados.estilo !== 'livre' && !ESTILOS[dados.estilo])
+      if (dados.formato === 'animado' && dados.motorEstilo === 'explainer') {
+        if (!dados.estiloExplainer || !explainerCatalogo.existe(dados.estiloExplainer)) {
+          return json(res, 400, { erro: `Estilo Explainer "${dados.estiloExplainer || ''}" não encontrado no catálogo.` });
+        }
+      } else if (dados.formato === 'animado' && dados.estilo && dados.estilo !== 'livre' && !ESTILOS[dados.estilo])
         return json(res, 400, { erro: `O estilo "${dados.estilo}" é novo e este servidor foi aberto antes dele existir. Feche a janela do VolktraEditor, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.` });
       if (dados.formato === 'carrossel' && dados.visual && !PALETAS[dados.visual])
         return json(res, 400, { erro: 'Essa paleta de cores é nova e o VolktraEditor foi aberto antes dela existir. Feche a janela, espere uns 30 segundos, abra de novo pelo atalho e envie outra vez.' });
@@ -847,9 +854,11 @@ const servidor = http.createServer(async (req, res) => {
         ...(dados.formato === 'animado' ? {
           tipo: 'animado',
           fala: dados.fala === 'narracao' ? 'narracao' : 'nenhuma',
+          motorEstilo: dados.motorEstilo === 'explainer' ? 'explainer' : 'soap',
+          ...(dados.motorEstilo === 'explainer' ? { estiloExplainer: String(dados.estiloExplainer) } : {}),
           // estilo de edição (motor\visuais.mjs) — o estilo traz paleta, fontes e transições próprias e guia o vídeo;
           // o que o roteiro pedir a mais também entra. 'livre' = sem estilo fixo: o vídeo segue o roteiro (skill video-animado)
-          estilo: dados.estilo === 'livre' || ESTILOS[dados.estilo] ? dados.estilo : ESTILO_PADRAO,
+          estilo: dados.motorEstilo === 'explainer' ? 'livre' : (dados.estilo === 'livre' || ESTILOS[dados.estilo] ? dados.estilo : ESTILO_PADRAO),
           visual: PALETAS[dados.visual] ? dados.visual : null,
           transicao: TRANSICOES[dados.transicao] ? dados.transicao : null, // null = a do estilo
           duracao: ['auto', '30', '60', '90', '180'].includes(String(dados.duracao)) ? String(dados.duracao) : 'auto',

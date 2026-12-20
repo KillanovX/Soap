@@ -650,14 +650,156 @@
     },
   };
 
+  /* ==================== 4. CATÁLOGO EXPLAINER (132 estilos em Vídeo animado) ==================== */
+  const EXPLAINER_UI = {
+    motorEstilo: 'soap',
+    estiloSel: null,
+    dados: null,
+    catSel: '',
+    previaItem: null,
+    previaAspecto: '9:16',
+
+    valor() {
+      return { motorEstilo: this.motorEstilo, estiloExplainer: this.estiloSel };
+    },
+    async carregar() {
+      if (this.dados) return;
+      try {
+        this.dados = await apiJson('/api/explainer/estilos');
+        const btnTab = $('#a-motor-estilo .chip[data-v="explainer"]');
+        if (btnTab) btnTab.textContent = `Catálogo Explainer (${this.dados.total} estilos)`;
+        this.desenharCategorias();
+        this.desenharGrade();
+      } catch {}
+    },
+    desenharCategorias() {
+      const box = $('#a-exp-cats');
+      if (!box || !this.dados) return;
+      box.innerHTML = `<button type="button" class="chip ${!this.catSel ? 'sel' : ''}" data-c="">Todas (${this.dados.total})</button>`
+        + this.dados.categorias.map((c) =>
+          `<button type="button" class="chip ${this.catSel === c.id ? 'sel' : ''}" data-c="${esc(c.id)}">${esc(c.nome)} (${c.qtd})</button>`
+        ).join('');
+      $$('.chip', box).forEach((ch) => ch.addEventListener('click', () => {
+        this.catSel = ch.dataset.c || '';
+        $$('.chip', box).forEach((x) => x.classList.toggle('sel', x === ch));
+        this.desenharGrade();
+      }));
+    },
+    atualizarResumoSel() {
+      const box = $('#a-exp-sel-resumo');
+      if (!box || !this.dados) return;
+      const item = this.dados.estilos.find((e) => e.id === this.estiloSel);
+      box.classList.toggle('escondido', !item);
+      if (!item) return;
+      $('#a-exp-sel-nome').textContent = `${item.titulo}${item.canal ? ` · ref. ${item.canal}` : ''}`;
+      $('#a-exp-sel-desc').textContent = item.tagline || item.categoria;
+      $('#a-exp-sel-previa').onclick = () => this.abrirPrevia(item);
+    },
+    desenharGrade() {
+      const grade = $('#a-exp-grade');
+      if (!grade || !this.dados) return;
+      const q = ($('#a-exp-busca')?.value || '').trim().toLowerCase();
+      const lista = this.dados.estilos.filter((e) => {
+        if (this.catSel && e.estacao !== this.catSel) return false;
+        if (q && !(e.id + ' ' + e.titulo + ' ' + e.tagline + ' ' + e.canal + ' ' + e.categoria + ' ' + e.tech.join(' ')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+      const cont = $('#a-exp-contagem');
+      if (cont) cont.textContent = `${lista.length} estilo${lista.length === 1 ? '' : 's'}`;
+      if (!lista.length) {
+        grade.innerHTML = '<div class="rs-vazio" style="grid-column:1/-1">Nenhum estilo encontrado para esse filtro.</div>';
+        return;
+      }
+      grade.innerHTML = lista.map((e) => {
+        const pal = (e.paleta.length ? e.paleta : ['#111', '#333', '#01d7e4']).map((c) => `<i style="background:${esc(c)}"></i>`).join('');
+        return `<div class="exp-card ${e.id === this.estiloSel ? 'sel' : ''}" data-exp-id="${esc(e.id)}" role="button" tabindex="0">
+          <div class="exp-paleta">${pal}</div>
+          <div class="exp-card-topo">
+            <b>${esc(e.titulo)}</b>
+            <span class="api-badge">${e.eh3d ? '3D' : '2D'}</span>
+          </div>
+          <div class="exp-card-desc">${esc(e.tagline || e.categoria)}</div>
+          <div class="exp-card-rodape">
+            <span class="exp-canal">${esc(e.canal ? `ref. ${e.canal}` : e.categoria)}</span>
+            <button type="button" class="botao fantasma gn-voz-amostra" data-exp-prev="${esc(e.id)}">Prévia</button>
+          </div>
+        </div>`;
+      }).join('');
+
+      $$('.exp-card', grade).forEach((card) => {
+        const eid = card.dataset.expId;
+        const item = this.dados.estilos.find((x) => x.id === eid);
+        card.addEventListener('click', (ev) => {
+          if (ev.target.closest('[data-exp-prev]')) return;
+          this.estiloSel = eid;
+          $$('.exp-card', grade).forEach((c) => c.classList.toggle('sel', c.dataset.expId === eid));
+          this.atualizarResumoSel();
+        });
+        card.querySelector('[data-exp-prev]')?.addEventListener('click', (ev) => {
+          ev.stopPropagation();
+          if (item) this.abrirPrevia(item);
+        });
+      });
+    },
+    abrirPrevia(item) {
+      this.previaItem = item;
+      const modal = $('#m-exp-previa');
+      if (!modal) return;
+      $('#ep-titulo').textContent = item.titulo;
+      $('#ep-meta').textContent = [item.categoria, item.canal ? `Inspiração: ${item.canal}` : '', item.tech.join(' · ')].filter(Boolean).join(' · ');
+      const orientAtual = $('#a-orientacao .opcao.sel')?.dataset.v === 'horizontal' ? '16:9' : '9:16';
+      this.definirAspectoPrevia(orientAtual);
+      modal.classList.remove('escondido');
+    },
+    definirAspectoPrevia(asp) {
+      this.previaAspecto = asp === '16:9' ? '16:9' : '9:16';
+      $$('#ep-aspecto .chip').forEach((c) => c.classList.toggle('sel', c.dataset.v === this.previaAspecto));
+      const ifr = $('#ep-iframe');
+      if (!ifr || !this.previaItem) return;
+      ifr.classList.toggle('vertical', this.previaAspecto === '9:16');
+      ifr.src = `${this.previaItem.urlDemo}?aspect=${encodeURIComponent(this.previaAspecto)}`;
+    },
+    fecharPrevia() {
+      const modal = $('#m-exp-previa');
+      const ifr = $('#ep-iframe');
+      if (ifr) ifr.src = 'about:blank';
+      modal?.classList.add('escondido');
+    },
+    ligar() {
+      const tabs = $('#a-motor-estilo');
+      if (!tabs) return;
+      $$('.chip', tabs).forEach((c) => c.addEventListener('click', async () => {
+        this.motorEstilo = c.dataset.v === 'explainer' ? 'explainer' : 'soap';
+        $$('.chip', tabs).forEach((x) => x.classList.toggle('sel', x === c));
+        $('#a-bloco-estilos-soap')?.classList.toggle('escondido', this.motorEstilo === 'explainer');
+        $('#a-bloco-estilos-explainer')?.classList.toggle('escondido', this.motorEstilo !== 'explainer');
+        if (this.motorEstilo === 'explainer') await this.carregar();
+      }));
+      $('#a-exp-busca')?.addEventListener('input', () => this.desenharGrade());
+      $$('#ep-aspecto .chip').forEach((c) => c.addEventListener('click', () => this.definirAspectoPrevia(c.dataset.v)));
+      $('#ep-fechar')?.addEventListener('click', () => this.fecharPrevia());
+      $('#ep-usar')?.addEventListener('click', () => {
+        if (this.previaItem) {
+          this.estiloSel = this.previaItem.id;
+          this.desenharGrade();
+          this.atualizarResumoSel();
+          $('#a-exp-grade')?.dispatchEvent(new Event('click', { bubbles: true }));
+        }
+        this.fecharPrevia();
+      });
+    },
+  };
+
   window.CHAVES_API = CHAVES;
   window.ROTEIROS_SALVOS = ROTEIROS;
   window.GN = GN;
+  window.EXPLAINER_UI = EXPLAINER_UI;
 
   document.addEventListener('DOMContentLoaded', () => {
     CHAVES.ligar();
     ROTEIROS.ligar();
     GN.ligar();
+    EXPLAINER_UI.ligar();
     CHAVES.carregar();
     ROTEIROS.carregar();
     GN.carregarLista();

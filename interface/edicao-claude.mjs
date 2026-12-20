@@ -148,6 +148,16 @@ export function criarEditor(RAIZ, PROJETOS = path.join(RAIZ, 'projetos'), opcoes
     ];
     const ped = (() => { try { return JSON.parse(fs.readFileSync(path.join(pasta(id), 'pedido.json'), 'utf8')); } catch { return {}; } })();
     const ehCortes = ped.tipo === 'cortes';
+    if (ped.motorEstilo === 'explainer' && ped.estiloExplainer) {
+      base.push(
+        `MOTOR EXPLAINER ATIVO (pedido.motorEstilo = "explainer", estilo = "${ped.estiloExplainer}"):`,
+        'Siga obrigatoriamente a skill .claude\\skills\\explainer-video\\SKILL.md (NUNCA use Python nem edge-tts).',
+        `Leia explainer\\styles\\${ped.estiloExplainer}\\STYLE.md, style.json e demo\\index.html como referência visual.`,
+        `Crie projetos\\video-${id}\\cena-explainer.html com ExplainerStage determinístico adaptado ao roteiro em PT-BR.`,
+        `Valide visualmente com: node motor\\explainer.mjs --pasta video-${id} --check (corrija até passed: true).`,
+        `Grave projetos\\video-${id}\\edicao.json (com "tipo": "explainer", "estiloExplainer": "${ped.estiloExplainer}", "musica", "sons", "narracao") e gere o vídeo final com: node motor\\explainer.mjs --pasta video-${id}.`,
+      );
+    }
     // modelo pronto do Kit Premium escolhido no formulário (premium\\modelos\\<id>.json = edição por área; premium\\carrossel\\<id>.json = carrossel)
     const arqModelo = ped.modelo ? ['modelos', 'carrossel'].map((d) => path.join(PASTA_PREMIUM, d, ped.modelo + '.json')).find((f) => fs.existsSync(f)) : null;
     if (arqModelo && ped.tipo === 'carrossel') base.push(

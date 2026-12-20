@@ -1336,8 +1336,14 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
 
       <div class="bloco largo">
         <h2><span class="num">5</span> Estilo de edição</h2>
-        <p class="dica">O jeito do vídeo: tipo de letra, fundo, transições e animações. O estilo escolhido guia o vídeo inteiro, e <b>tudo o que você pedir a mais no roteiro também entra</b> (uma cena 3D, um giro, cards…). Clique de novo no estilo marcado para tirar a escolha, ou escolha <b>Livre</b>. Quer mudar um estilo? <a class="ver-tr" onclick="irPara('estilos')">Pedir ajuste no estilo</a></p>
-        <div class="estilos" id="a-estilo">
+        <div class="atalhos unico exp-tabs" id="a-motor-estilo" style="margin-top:0">
+          <button type="button" class="chip sel" data-v="soap">Estilos do Soap</button>
+          <button type="button" class="chip" data-v="explainer">Catálogo Explainer (132 estilos)</button>
+        </div>
+
+        <div id="a-bloco-estilos-soap">
+          <p class="dica">O jeito do vídeo: tipo de letra, fundo, transições e animações. O estilo escolhido guia o vídeo inteiro, e <b>tudo o que você pedir a mais no roteiro também entra</b> (uma cena 3D, um giro, cards…). Clique de novo no estilo marcado para tirar a escolha, ou escolha <b>Livre</b>. Quer mudar um estilo? <a class="ver-tr" onclick="irPara('estilos')">Pedir ajuste no estilo</a></p>
+          <div class="estilos" id="a-estilo">
           <button class="estilo-op" data-e="livre">
             <div class="mini m-livre"><small>0:00 gancho</small><small>0:03 cards</small><small>0:08 moeda 3D</small><small>0:12 giro</small><b>VOCÊ DECIDE</b></div>
             <b>Livre</b><span>Sem estilo fixo: o vídeo segue o que você descrever no roteiro, momento a momento (cards, 3D, giros, textos…). O que você não disser, o Claude decide.</span>
@@ -1386,6 +1392,26 @@ Assunto: como funciona o Imposto de Renda, para quem nunca declarou.
         <div id="a-bloco-cores" style="margin-top:20px">
           <div class="rotulo">Cores</div>
           <div class="paletas" id="a-visual"></div>
+        </div>
+        </div>
+
+        <div id="a-bloco-estilos-explainer" class="escondido">
+          <p class="dica">Estilos inspirados em grandes canais 2D/3D do YouTube (Vox, Kurzgesagt, Fern, 3Blue1Brown, LEMMiNO, neo…) em código puro (Canvas/Three.js), com QA visual automático (<code>readcheck</code>) e mixagem de áudio em 3 pistas do Soap.</p>
+          <div class="exp-sel-resumo escondido" id="a-exp-sel-resumo">
+            <div>
+              <b id="a-exp-sel-nome"></b>
+              <div class="api-desc" id="a-exp-sel-desc"></div>
+            </div>
+            <button type="button" class="botao fantasma" id="a-exp-sel-previa">Ver prévia ao vivo</button>
+          </div>
+          <div class="exp-filtros">
+            <div class="exp-filtros-topo">
+              <input class="campo" id="a-exp-busca" type="search" placeholder="Buscar por estilo, tema ou canal (ex.: Vox, Kurzgesagt, 3D, mapa, Fern)…">
+              <span class="api-badge" id="a-exp-contagem">132 estilos</span>
+            </div>
+            <div class="atalhos unico" id="a-exp-cats" style="margin:0"></div>
+          </div>
+          <div class="exp-grade" id="a-exp-grade"></div>
         </div>
       </div>
 
@@ -2897,6 +2923,29 @@ Assunto: 3 erros que travam a restituição do Imposto de Renda
   </section>
 </main>
 
+<!-- prévia ao vivo de um estilo do Catálogo Explainer -->
+<div class="modal escondido" id="m-exp-previa">
+  <div class="painel-edicao exp-previa-janela">
+    <div class="pe-topo">
+      <div>
+        <h2 style="margin:0" id="ep-titulo">Prévia do estilo</h2>
+        <div class="meta" id="ep-meta"></div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <div class="atalhos unico" id="ep-aspecto" style="margin:0">
+          <button type="button" class="chip sel" data-v="9:16">9:16 Vertical</button>
+          <button type="button" class="chip" data-v="16:9">16:9 Horizontal</button>
+        </div>
+        <button type="button" class="botao" id="ep-usar">Usar este estilo</button>
+        <button type="button" class="botao fantasma" id="ep-fechar">Fechar</button>
+      </div>
+    </div>
+    <div class="exp-previa-palco">
+      <iframe id="ep-iframe" class="exp-previa-iframe vertical" title="Prévia ao vivo do estilo Explainer"></iframe>
+    </div>
+  </div>
+</div>
+
 <!-- acompanhar a edição feita pelo Claude ("Editar agora") -->
 <div class="modal escondido" id="m-edicao">
   <div class="painel-edicao">
@@ -4351,16 +4400,23 @@ const AN = (() => {
     if (!$('#a-roteiro').value.trim()) return 'Escreva o roteiro (ou pelo menos o assunto).';
     if (fala === 'narracao' && !narr.item) return 'Anexe a narração (ou escolha "Sem voz").';
     if (fala === 'narracao-gerada' && !$('#a-narr-gerada')?.value) return 'Escolha uma narração gerada (ou troque a opção de voz).';
+    const expVal = typeof EXPLAINER_UI !== 'undefined' ? EXPLAINER_UI.valor() : { motorEstilo: 'soap', estiloExplainer: null };
+    if (expVal.motorEstilo === 'explainer' && !expVal.estiloExplainer) return 'Escolha um estilo no Catálogo Explainer.';
     return null;
   }
+  $('#a-motor-estilo')?.addEventListener('click', () => setTimeout(validar, 20));
+  $('#a-exp-grade')?.addEventListener('click', () => setTimeout(validar, 20));
   const botao = prepararBotao(form, faltando);
   $('.enviar', form).onclick = () => {
     const f = faltando(); if (f) return void ($('.erro-msg', form).textContent = f);
     const usaGerada = fala === 'narracao-gerada';
+    const expVal = typeof EXPLAINER_UI !== 'undefined' ? EXPLAINER_UI.valor() : { motorEstilo: 'soap', estiloExplainer: null };
     enviarPedido(form, {
       titulo: $('#a-titulo').value.trim(), formato: 'animado', orientacao: ori.valor, roteiro: $('#a-roteiro').value,
       roteiroSalvoId: $('#a-roteiro-salvo')?.value || undefined,
       narracaoGeradaId: usaGerada ? $('#a-narr-gerada').value : undefined,
+      motorEstilo: expVal.motorEstilo,
+      estiloExplainer: expVal.motorEstilo === 'explainer' ? expVal.estiloExplainer : undefined,
       fala: usaGerada ? 'narracao' : fala, estilo, transicao: transicao || null, visual: estilo === 'padrao' || estilo === 'livre' ? visual : null, duracao: valorUnico($('#a-duracao')) || 'auto', chamadaFinal: $('#a-chamada').value.trim(),
       musica: valorUnico($('#a-musica')) || null, plataformas: valoresMulti($('#a-plataformas')), tresD: valorUnico($('#a-tres')) || 'auto',
       legenda: fala !== 'nenhuma' ? leg.valor() : { ativa: false },

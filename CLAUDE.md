@@ -240,6 +240,7 @@ Os detalhes de cada área ficam fora deste arquivo (para ele não pesar em todo 
 | Kit Premium (só quando a pasta `premium\` existe): legenda gigante/emoji/colorida/tremer, elementos por cima, filtros de cor, modelos por área, ganchos, músicas e sons novos | `premium\docs\kit.md` |
 | Aprimorar voz | `.claude\docs\voz.md` |
 | Narração por IA, Chaves API, Roteiros Salvos e Mixagem 3 pistas | `.claude\docs\narracao-ia.md` |
+| Catálogo Explainer (132 estilos 2D/3D + `readcheck` + `motor\explainer.mjs`) | `.claude\docs\explainer.md` |
 | Fontes, sons e músicas, temas da legenda | `.claude\docs\bibliotecas.md` |
 | Minha marca (Brand Kit) | `.claude\docs\marca.md` |
 | Editor de linha do tempo (🎬 Editor) e Editor de cenas do vídeo animado | `.claude\docs\editor-tela.md` |

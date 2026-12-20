@@ -93,8 +93,11 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
     const P = pastaDoProjeto(id);
     const cfg = lerJson(path.join(P, 'edicao.json'));
     if (!cfg) throw Object.assign(new Error('Esse vídeo ainda não foi montado.'), { status: 404 });
-    if (cfg.tipo !== 'animado' || !Array.isArray(cfg.cenas)) throw Object.assign(new Error('O Editor de cenas serve para vídeos animados.'), { status: 400 });
-    return { P, cfg };
+    const ehExplainer = cfg.tipo === 'explainer';
+    if (!ehExplainer && (cfg.tipo !== 'animado' || !Array.isArray(cfg.cenas))) {
+      throw Object.assign(new Error('O Editor de cenas serve para vídeos animados ou Explainer.'), { status: 400 });
+    }
+    return { P, cfg, ehExplainer };
   }
   const ocupadoPeloClaude = (id) => ['editando', 'na-fila'].includes(editorClaude.status(id));
 
@@ -165,10 +168,12 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
   }
 
   async function estado(id) {
-    const { P, cfg } = abrir(id);
+    const { P, cfg, ehExplainer } = abrir(id);
     const saida = path.join(P, 'video_editado.mp4');
     let est = null, erroEst = null;
-    try { est = await estimativa(P); } catch (e) { erroEst = e.message; }
+    if (!ehExplainer) {
+      try { est = await estimativa(P); } catch (e) { erroEst = e.message; }
+    }
     const narrIni = cfg.narracao ? (cfg.narracaoInicio ?? 0.25) : 0;
     const palavras = cfg.narracao ? (lerJson(path.join(P, cfg.palavras || 'palavras.json'))?.palavras || []).map((w, i) => {
       let c = (cfg.correcoes || {})[i]; if (typeof c === 'string') c = { w: c };
@@ -192,7 +197,8 @@ export function criarEditorCenas({ RAIZ, pastaDoProjeto, ffmpeg, enviarArquivo, 
       ...lerBiblioteca().filter((s) => s.tipo === 'efeito').map((s) => s.id),
     ];
     return {
-      cenas: cfg.cenas, carimbos: cfg.carimbos || [], sons: cfg.sons || [], estilo: cfg.estilo || 'padrao', transicaoGeral: cfg.transicao || null,
+      cenas: Array.isArray(cfg.cenas) ? cfg.cenas : [], carimbos: cfg.carimbos || [], sons: cfg.sons || [], estilo: cfg.estiloExplainer || cfg.estilo || 'padrao', transicaoGeral: cfg.transicao || null,
+      tipo: cfg.tipo || 'animado',
       horizontal: cfg.orientacao === 'horizontal', narracao: !!cfg.narracao || stemsInfo.narracao, progresso: !!cfg.progresso,
       estimativa: est, erroEstimativa: erroEst, palavras, materiais,
       stems: stemsInfo, audioEditor, efeitosDisponiveis,

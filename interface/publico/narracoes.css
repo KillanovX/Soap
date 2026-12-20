@@ -296,3 +296,163 @@
   color: var(--texto-2);
   margin-top: 8px;
 }
+
+/* ---------- Catálogo Explainer (132 estilos em Vídeo animado) ---------- */
+.exp-tabs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.exp-sel-resumo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--verde-borda);
+  background: var(--verde-fundo);
+  margin-bottom: 12px;
+}
+
+.exp-filtros {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.exp-filtros-topo {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.exp-filtros-topo input {
+  flex: 1;
+  min-width: 220px;
+}
+
+.exp-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  max-height: 420px;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.exp-card {
+  background: var(--painel-2);
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color .15s ease, background .15s ease;
+}
+
+.exp-card:hover {
+  border-color: var(--texto-3);
+}
+
+.exp-card.sel {
+  border-color: var(--verde-borda);
+  background: var(--verde-fundo);
+}
+
+.exp-paleta {
+  display: flex;
+  height: 10px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid var(--linha);
+}
+
+.exp-paleta i {
+  flex: 1;
+  display: block;
+}
+
+.exp-card-topo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.exp-card-topo b {
+  font-size: 13.5px;
+  color: var(--texto);
+  line-height: 1.25;
+}
+
+.exp-card-desc {
+  font-size: 12px;
+  color: var(--texto-2);
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.exp-card-rodape {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 2px;
+}
+
+.exp-canal {
+  font-size: 11.5px;
+  color: var(--texto-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.exp-previa-janela {
+  width: min(980px, 94vw);
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exp-previa-palco {
+  background: #050605;
+  border: 1px solid var(--linha);
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  min-height: 420px;
+  max-height: 68vh;
+  overflow: hidden;
+}
+
+.exp-previa-iframe {
+  border: 0;
+  border-radius: 8px;
+  background: #000;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 64vh;
+}
+
+.exp-previa-iframe.vertical {
+  width: auto;
+  height: min(64vh, 560px);
+  aspect-ratio: 9 / 16;
+}
