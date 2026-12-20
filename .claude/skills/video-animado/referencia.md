@@ -225,3 +225,9 @@ pasta principal (do usuário, como `sons\`: fora do git, do pacote e da atualiza
   desenhados de novo. `node motor\cenas.mjs` lista · `--info <id>` · `--nova <id> --nome "..." [--3d]` · `--testar <id> [--horizontal] [--previa]`.
 - Tela: menu **Cenas** (`interface\cenas-usuario.mjs` + `publico\cenas-usuario.js`): miniatura, campos, ▶ Ver teste, ↻ Testar, Apagar
   (rota própria, pede confirmação).
+
+
+<!-- oficina-8bit v1 -->
+## Oficina 8-bit (`oficina-8bit`)
+
+Cena do usuário em `cenas/oficina-8bit/`, com Three.js local e fonte Press Start 2P. Use o modelo em `exemplos/animado-oficina-8bit/`. Campos em `cena.json`, regras e métricas em `GUIA.md`. O modelo usa uma cena de 30 s, 3 ou 4 cilindros, `legenda: false`, `musica: false`, `narracao: "materiais/oficina.wav"`, `narracaoInicio: 0`, duração total fixa e `palavras.json` vazio de palavras. Gere o som do modelo com `node cenas/oficina-8bit/som.mjs CAMINHO_DO_PROJETO` e renderize com `node motor/animado.mjs --pasta CAMINHO_DO_PROJETO`. Use caminho absoluto. A faixa contém síntese mecânica, sem fala. Em projetos com voz, preserve a gravação e os tempos reais do usuário.

@@ -16,6 +16,10 @@ import { carregarPremium } from './premium.mjs';
 // Estilos, paletas e transições prontos vêm do KIT PREMIUM (premium\visuais.mjs) ou são criados pelo usuário
 // (menu Importar biblioteca / Estilos de vídeo → o Claude acrescenta aqui, nas listas abaixo).
 export const PALETAS = {
+  'oficina-8bit': {
+    nome: 'Oficina 8-bit', fundo: ['#10122B', '#222449'], acento: '#F6D649', acento2: '#91D4FA',
+    texto: '#F0EFFF', fraco: '#9696B9', card: '#0D0D1C', borda: '#E1E0EF', grade: '#25284C', claro: false,
+  },
   volktra:  { nome: 'Volktra (preto e verde)', fundo: ['#050605', '#0b160d'], acento: '#22F23C', acento2: '#FFE500', texto: '#FFFFFF', fraco: '#9DB5A1', card: 'rgba(255,255,255,0.06)', borda: 'rgba(34,242,60,0.55)', grade: 'rgba(34,242,60,0.06)' },
 };
 export const PALETA_PADRAO = 'volktra';
@@ -27,6 +31,11 @@ export const PALETA_PADRAO = 'volktra';
 //   paletaAlt = fundo que alterna a cada cena · legenda  ajustes padrão da legenda (só com narração; false = sem legenda)
 //   musica       música padrão (id do motor\musica.mjs ou da biblioteca de sons do usuário; false = sem música)
 export const ESTILOS = {
+  'oficina-8bit': {
+    nome: 'Oficina 8-bit', desc: 'Motor em corte com peças em movimento, partículas, conta-giros e cartelas pixeladas. Do detalhe em câmera lenta ao som da rotação plena.',
+    paleta: 'oficina-8bit', fonteTitulo: 'press-start-2p-400.ttf', fonteTexto: 'press-start-2p-400.ttf',
+    fundo: 'padrao', transicao: 'corte', musica: false, legenda: false, progresso: false,
+  },
   padrao: {
     nome: 'Explicativo', desc: 'Cards, listas, números e gráficos com ícones, fundo animado suave.',
     paleta: null, fonteTitulo: 'ariblk.ttf', fonteTexto: null, fundo: 'padrao', transicao: 'corte', musica: false,

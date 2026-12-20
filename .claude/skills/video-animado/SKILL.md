@@ -342,3 +342,9 @@ Voz por IA (a voz é sempre gravada pelo usuário), imagens/vídeos gerados por 
 banco de mídia livre (só `node motor\midia.mjs`: Pexels, Pixabay, Openverse, Wikimedia — com o crédito no `materiais\creditos.txt`
 e avisando o usuário na última mensagem do que entrou e de que licença CC BY pede o crédito na descrição).
 Imagem enviada pelo usuário com marca/logo de terceiros → avisar sobre direitos.
+
+
+<!-- oficina-8bit v1 -->
+## Oficina 8-bit (`oficina-8bit`)
+
+Ao receber esse estilo, leia `cenas/oficina-8bit/GUIA.md` e o modelo `exemplos/animado-oficina-8bit/edicao.json`. Use a cena 3D de mesmo nome. Abra com o efeito físico em velocidade real, formule uma pergunta visual, isole a causa em câmera lenta, mostre o ciclo e devolva a velocidade. Texto em português, uma causa por cartela. Faça as setas seguirem a peça projetada. Confira as contas e sincronize som, ignição e HUD. Consulte o guia antes de trocar de mecanismo. Para um objeto diferente, modele a geometria e a cinemática adequadas em uma nova cena derivada, sem substituir a original. Preserve o pedido explícito do usuário. Não replique identificação de terceiros.

@@ -1,0 +1,23 @@
+{
+  "tipo": "animado",
+  "estilo": "oficina-8bit",
+  "orientacao": "vertical",
+  "legenda": false,
+  "musica": false,
+  "progresso": false,
+  "zoomInicio": false,
+  "whooshInicio": false,
+  "efeitosSonoros": false,
+  "cenas": [
+    {
+      "tipo": "oficina-8bit",
+      "dur": 30,
+      "cilindros": 3,
+      "cor": "#bc2739",
+      "rpmMax": 5400
+    }
+  ],
+  "narracao": "materiais/oficina.wav",
+  "narracaoInicio": 0,
+  "duracao": 30
+}
